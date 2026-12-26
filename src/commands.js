@@ -492,6 +492,434 @@ function publish({ args, server }) {
   return Int(server.publish(args[1], args[2]));
 }
 
+/* ------------------------------------------------------ string extras */
+
+function getdel({ args, store }) {
+  const entry = store.get(args[1]);
+  if (!entry) return NullV('bulk');
+  const value = expectString(entry);
+  store.del(args[1]);
+  return Bulk(value);
+}
+
+function getex({ args, store }) {
+  let mode = null;
+  let amount = 0n;
+  let i = 2;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'PERSIST') {
+      if (mode || i + 1 !== args.length) throw new CommandError(SYNTAX);
+      mode = 'PERSIST';
+      i += 1;
+    } else if (opt === 'EX' || opt === 'PX' || opt === 'EXAT' || opt === 'PXAT') {
+      if (mode || i + 1 >= args.length) throw new CommandError(SYNTAX);
+      const n = parseInt64(args[i + 1]);
+      if (n === null) throw new CommandError(NOT_INT);
+      if ((opt === 'EX' || opt === 'PX') && n <= 0n) {
+        throw new CommandError("ERR invalid expire time in 'getex' command");
+      }
+      mode = opt;
+      amount = n;
+      i += 2;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return NullV('bulk');
+  const value = expectString(entry);
+  if (mode === 'PERSIST') {
+    if (entry.expiresAt !== null) {
+      entry.expiresAt = null;
+      store.touch(key);
+    }
+  } else if (mode === 'EX' || mode === 'PX') {
+    const ms = mode === 'EX' ? Number(amount) * 1000 : Number(amount);
+    entry.expiresAt = store.now() + ms;
+    store.touch(key);
+  } else if (mode === 'EXAT' || mode === 'PXAT') {
+    const ms = mode === 'EXAT' ? Number(amount) * 1000 : Number(amount);
+    if (ms <= store.now()) store.del(key);
+    else {
+      entry.expiresAt = ms;
+      store.touch(key);
+    }
+  }
+  return Bulk(value);
+}
+
+function setrange({ args, store }) {
+  const offset = parseInt64(args[2]);
+  if (offset === null) throw new CommandError(NOT_INT);
+  if (offset < 0n) throw new CommandError('ERR offset is out of range');
+  const key = args[1];
+  const value = args[3];
+  const entry = store.get(key);
+  const current = entry ? expectString(entry) : '';
+  if (value === '') return Int(Buffer.from(current, 'utf8').length);
+  const bytes = Buffer.from(current, 'utf8');
+  const vbytes = Buffer.from(value, 'utf8');
+  const off = Number(offset);
+  const buf = Buffer.alloc(Math.max(bytes.length, off + vbytes.length));
+  bytes.copy(buf, 0);
+  vbytes.copy(buf, off);
+  store.put(key, { kind: 'string', value: buf.toString('utf8'), expiresAt: entry ? entry.expiresAt : null });
+  return Int(buf.length);
+}
+
+function getrange({ args, store }) {
+  const start = parseInt64(args[2]);
+  const end = parseInt64(args[3]);
+  if (start === null || end === null) throw new CommandError(NOT_INT);
+  const entry = store.get(args[1]);
+  if (!entry) return Bulk('');
+  const buf = Buffer.from(expectString(entry), 'utf8');
+  const len = buf.length;
+  let s = start < 0n ? len + Number(start) : Number(start);
+  let e = end < 0n ? len + Number(end) : Number(end);
+  if (s < 0) s = 0;
+  if (e >= len) e = len - 1;
+  if (s > e || s >= len) return Bulk('');
+  return Bulk(buf.subarray(s, e + 1).toString('utf8'));
+}
+
+function msetnx({ args, store }) {
+  if ((args.length - 1) % 2 !== 0) throw wrongArgs('msetnx');
+  for (let i = 1; i < args.length; i += 2) if (store.get(args[i])) return Int(0);
+  for (let i = 1; i < args.length; i += 2) {
+    store.put(args[i], { kind: 'string', value: args[i + 1], expiresAt: null });
+  }
+  return Int(1);
+}
+
+/* -------------------------------------------------------- list extras */
+
+function ltrim({ args, store }) {
+  const start = parseInt64(args[2]);
+  const stop = parseInt64(args[3]);
+  if (start === null || stop === null) throw new CommandError(NOT_INT);
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Simple('OK');
+  const list = expectList(entry);
+  const len = list.length;
+  let s = start < 0n ? len + Number(start) : Number(start);
+  let e = stop < 0n ? len + Number(stop) : Number(stop);
+  if (s < 0) s = 0;
+  if (e >= len) e = len - 1;
+  const kept = s > e || s >= len ? [] : list.slice(s, e + 1);
+  if (kept.length === 0) store.del(key);
+  else store.put(key, { kind: 'list', value: kept, expiresAt: entry.expiresAt });
+  return Simple('OK');
+}
+
+function linsert({ args, store }) {
+  const where = args[2].toUpperCase();
+  if (where !== 'BEFORE' && where !== 'AFTER') throw new CommandError(SYNTAX);
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  const list = expectList(entry);
+  const pivot = list.indexOf(args[3]);
+  if (pivot === -1) return Int(-1);
+  list.splice(where === 'BEFORE' ? pivot : pivot + 1, 0, args[4]);
+  store.touch(key);
+  return Int(list.length);
+}
+
+function lpos({ args, store }) {
+  let rank = 1n;
+  let count = null;
+  let maxlen = 0n;
+  let wantCount = false;
+  let i = 3;
+  while (i < args.length) {
+    if (i + 1 >= args.length) throw new CommandError(SYNTAX);
+    const opt = args[i].toUpperCase();
+    if (opt !== 'RANK' && opt !== 'COUNT' && opt !== 'MAXLEN') throw new CommandError(SYNTAX);
+    const n = parseInt64(args[i + 1]);
+    if (n === null) throw new CommandError(NOT_INT);
+    if (opt === 'RANK') {
+      if (n === 0n) {
+        throw new CommandError("ERR RANK can't be zero: use 1 to start from the first match, 2 from the second ... or use negative to start from the end of the list");
+      }
+      rank = n;
+    } else if (opt === 'COUNT') {
+      if (n < 0n) throw new CommandError("ERR COUNT can't be negative");
+      count = n;
+      wantCount = true;
+    } else {
+      if (n < 0n) throw new CommandError("ERR MAXLEN can't be negative");
+      maxlen = n;
+    }
+    i += 2;
+  }
+  const entry = store.get(args[1]);
+  if (!entry) return wantCount ? Arr([]) : NullV('bulk');
+  const list = expectList(entry);
+  const element = args[2];
+  const scan = maxlen > 0n ? Math.min(list.length, Number(maxlen)) : list.length;
+  const found = [];
+  if (rank > 0n) {
+    for (let idx = 0; idx < scan; idx += 1) if (list[idx] === element) found.push(idx);
+  } else {
+    for (let step = 0; step < scan; step += 1) {
+      const idx = list.length - 1 - step;
+      if (list[idx] === element) found.push(idx);
+    }
+  }
+  const skip = Math.abs(Number(rank)) - 1;
+  const ordered = found.slice(skip);
+  if (!wantCount) return ordered.length === 0 ? NullV('bulk') : Int(ordered[0]);
+  const picked = count === 0n ? ordered : ordered.slice(0, Number(count));
+  return Arr(picked.map((idx) => Int(idx)));
+}
+
+function lmoveCore(ctx, src, dst, from, to) {
+  const { store } = ctx;
+  const srcEntry = store.get(src);
+  if (srcEntry) expectList(srcEntry);
+  const dstEntry = store.get(dst);
+  if (dstEntry) expectList(dstEntry);
+  if (!srcEntry) return NullV('bulk');
+  const srcList = srcEntry.value;
+  if (srcList.length === 0) return NullV('bulk');
+  const value = from === 'LEFT' ? srcList.shift() : srcList.pop();
+  if (srcList.length === 0) store.del(src);
+  else store.touch(src);
+  const dstNow = store.get(dst);
+  if (dstNow) {
+    if (to === 'LEFT') dstNow.value.unshift(value);
+    else dstNow.value.push(value);
+    store.touch(dst);
+  } else {
+    store.put(dst, { kind: 'list', value: [value], expiresAt: null });
+  }
+  return Bulk(value);
+}
+
+function lmove(ctx) {
+  const { args, store } = ctx;
+  const from = args[3].toUpperCase();
+  const to = args[4].toUpperCase();
+  if ((from !== 'LEFT' && from !== 'RIGHT') || (to !== 'LEFT' && to !== 'RIGHT')) {
+    throw new CommandError(SYNTAX);
+  }
+  return lmoveCore({ store }, args[1], args[2], from, to);
+}
+
+function rpoplpush(ctx) {
+  return lmoveCore(ctx, ctx.args[1], ctx.args[2], 'RIGHT', 'LEFT');
+}
+
+/* --------------------------------------------------- set algebra/extras */
+
+function orderMemberList(members) {
+  const allInts = members.every((m) => parseInt64(m) !== null);
+  if (allInts) {
+    return [...members].sort((a, b) => {
+      const x = BigInt(a);
+      const y = BigInt(b);
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+  }
+  return members;
+}
+
+function gatherSets(args, start, store) {
+  const sets = [];
+  for (let i = start; i < args.length; i += 1) {
+    const entry = store.get(args[i]);
+    sets.push(entry ? expectSet(entry) : null);
+  }
+  return sets;
+}
+
+function setOpMembers(sets, op) {
+  if (op === 'inter') {
+    if (sets.some((s) => s === null)) return [];
+    return [...sets[0].keys()].filter((member) => sets.every((s) => s.has(member)));
+  }
+  if (op === 'union') {
+    const out = [];
+    const seen = new Set();
+    for (const s of sets) {
+      if (!s) continue;
+      for (const member of s.keys()) {
+        if (!seen.has(member)) {
+          seen.add(member);
+          out.push(member);
+        }
+      }
+    }
+    return out;
+  }
+  // diff
+  if (sets[0] === null) return [];
+  return [...sets[0].keys()].filter((member) => !sets.slice(1).some((s) => s && s.has(member)));
+}
+
+function setOpReply(ctx, op) {
+  const members = setOpMembers(gatherSets(ctx.args, 1, ctx.store), op);
+  return SetV(orderMemberList(members).map((m) => Bulk(m)));
+}
+
+function setOpStore(ctx, op, storeName) {
+  const { args, store } = ctx;
+  const dest = args[1];
+  const members = setOpMembers(gatherSets(args, 2, store), op);
+  if (members.length === 0) {
+    store.del(dest);
+    return Int(0);
+  }
+  const map = new Map();
+  for (const member of orderMemberList(members)) map.set(member, true);
+  store.put(dest, { kind: 'set', value: map, expiresAt: null });
+  return Int(members.length);
+}
+
+function sinter(ctx) { return setOpReply(ctx, 'inter'); }
+function sunion(ctx) { return setOpReply(ctx, 'union'); }
+function sdiff(ctx) { return setOpReply(ctx, 'diff'); }
+function sinterstore(ctx) { return setOpStore(ctx, 'inter', 'sinterstore'); }
+function sunionstore(ctx) { return setOpStore(ctx, 'union', 'sunionstore'); }
+function sdiffstore(ctx) { return setOpStore(ctx, 'diff', 'sdiffstore'); }
+
+function smove({ args, store }) {
+  const src = args[1];
+  const dst = args[2];
+  const member = args[3];
+  const srcEntry = store.get(src);
+  if (srcEntry) expectSet(srcEntry);
+  const dstEntry = store.get(dst);
+  if (dstEntry) expectSet(dstEntry);
+  if (!srcEntry) return Int(0);
+  const srcSet = srcEntry.value;
+  if (!srcSet.has(member)) return Int(0);
+  if (src === dst) return Int(1);
+  srcSet.delete(member);
+  if (srcSet.size === 0) store.del(src);
+  else store.touch(src);
+  const dstMap = dstEntry ? dstEntry.value : new Map();
+  dstMap.set(member, true);
+  store.put(dst, { kind: 'set', value: dstMap, expiresAt: dstEntry ? dstEntry.expiresAt : null });
+  return Int(1);
+}
+
+function shuffleCopy(list) {
+  const pool = [...list];
+  for (let i = 0; i < pool.length; i += 1) {
+    const j = i + Math.floor(Math.random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
+
+function spop({ args, store }) {
+  if (args.length > 3) throw new CommandError(SYNTAX);
+  let count = null;
+  if (args.length === 3) {
+    if (/^\d+$/.test(args[2]) === false) throw new CommandError('ERR value is out of range, must be positive');
+    const n = parseInt64(args[2]);
+    if (n === null) throw new CommandError('ERR value is out of range, must be positive');
+    count = Number(n);
+  }
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return count === null ? NullV('bulk') : SetV([]);
+  const map = expectSet(entry);
+  const members = orderMemberList([...map.keys()]);
+  if (count === null) {
+    const member = members[Math.floor(Math.random() * members.length)];
+    map.delete(member);
+    if (map.size === 0) store.del(key);
+    else store.touch(key);
+    return Bulk(member);
+  }
+  if (count === 0) return SetV([]);
+  const picked = shuffleCopy(members).slice(0, Math.min(count, members.length));
+  for (const member of picked) map.delete(member);
+  if (map.size === 0) store.del(key);
+  else store.touch(key);
+  return SetV(picked.map((m) => Bulk(m)));
+}
+
+function srandmember({ args, store }) {
+  if (args.length > 3) throw new CommandError(SYNTAX);
+  let count = null;
+  if (args.length === 3) {
+    if (/^(0|-?[1-9][0-9]*)$/.test(args[2]) === false) throw new CommandError(NOT_INT);
+    const n = parseInt64(args[2]);
+    if (n === null) throw new CommandError(NOT_INT);
+    count = Number(n);
+  }
+  const entry = store.get(args[1]);
+  if (!entry) return count === null ? NullV('bulk') : Arr([]);
+  const map = expectSet(entry);
+  const all = orderMemberList([...map.keys()]);
+  if (count === null) return Bulk(all[Math.floor(Math.random() * all.length)]);
+  if (count === 0) return Arr([]);
+  let picked;
+  if (count > 0) {
+    picked = count >= all.length ? all : shuffleCopy(all).slice(0, count);
+  } else {
+    picked = [];
+    for (let i = 0; i < -count; i += 1) picked.push(all[Math.floor(Math.random() * all.length)]);
+  }
+  return Arr(picked.map((m) => Bulk(m)));
+}
+
+/* ------------------------------------------------------- expiry extras */
+
+function persist({ args, store }) {
+  const entry = store.get(args[1]);
+  if (!entry || entry.expiresAt === null) return Int(0);
+  entry.expiresAt = null;
+  store.touch(args[1]);
+  return Int(1);
+}
+
+function expireAtBase(ctx, ms) {
+  const { args, store } = ctx;
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  if (ms <= store.now()) store.del(key);
+  else {
+    entry.expiresAt = ms;
+    store.touch(key);
+  }
+  return Int(1);
+}
+
+function expireat({ args, store }) {
+  const ts = parseInt64(args[2]);
+  if (ts === null) throw new CommandError(NOT_INT);
+  return expireAtBase({ args, store }, Number(ts) * 1000);
+}
+
+function pexpire({ args, store }) {
+  const ms = parseInt64(args[2]);
+  if (ms === null) throw new CommandError(NOT_INT);
+  return expireAtBase({ args, store }, store.now() + Number(ms));
+}
+
+function expiretime({ args, store }) {
+  const entry = store.get(args[1]);
+  if (!entry) return Int(-2);
+  if (entry.expiresAt === null) return Int(-1);
+  return Int(Math.ceil(entry.expiresAt / 1000));
+}
+
+function pexpiretime({ args, store }) {
+  const entry = store.get(args[1]);
+  if (!entry) return Int(-2);
+  if (entry.expiresAt === null) return Int(-1);
+  return Int(entry.expiresAt);
+}
+
 /* ---------------------------------------------------------- sorted sets */
 
 function expectZset(entry) {
@@ -1483,6 +1911,11 @@ export const table = {
   quit: { arity: 1, fn: () => Simple('OK') },
   set: { arity: -3, fn: set },
   get: { arity: 2, fn: get },
+  getdel: { arity: 2, fn: getdel },
+  getex: { arity: -2, fn: getex },
+  setrange: { arity: 4, fn: setrange },
+  getrange: { arity: 4, fn: getrange },
+  msetnx: { arity: -3, fn: msetnx },
   del: { arity: -2, fn: del },
   exists: { arity: -2, fn: exists },
   type: { arity: 2, fn: type },
@@ -1517,6 +1950,11 @@ export const table = {
   swapdb: { arity: 3, fn: swapdb },
   ttl: { arity: 2, fn: ttl },
   pttl: { arity: 2, fn: pttl },
+  persist: { arity: 2, fn: persist },
+  expireat: { arity: 3, fn: expireat },
+  pexpire: { arity: 3, fn: pexpire },
+  expiretime: { arity: 2, fn: expiretime },
+  pexpiretime: { arity: 2, fn: pexpiretime },
   hset: { arity: -4, fn: hset },
   hget: { arity: 3, fn: hget },
   hdel: { arity: -3, fn: hdel },
@@ -1529,6 +1967,11 @@ export const table = {
   rpop: { arity: 2, fn: rpop },
   llen: { arity: 2, fn: llen },
   lrange: { arity: 4, fn: lrange },
+  ltrim: { arity: 4, fn: ltrim },
+  linsert: { arity: 5, fn: linsert },
+  lpos: { arity: -3, fn: lpos },
+  lmove: { arity: 5, fn: lmove },
+  rpoplpush: { arity: 3, fn: rpoplpush },
   blpop: { arity: -3, fn: blpop },
   brpop: { arity: -3, fn: brpop },
   sadd: { arity: -3, fn: sadd },
@@ -1536,6 +1979,15 @@ export const table = {
   smembers: { arity: 2, fn: smembers },
   sismember: { arity: 3, fn: sismember },
   scard: { arity: 2, fn: scard },
+  sinter: { arity: -2, fn: sinter },
+  sinterstore: { arity: -3, fn: sinterstore },
+  sunion: { arity: -2, fn: sunion },
+  sunionstore: { arity: -3, fn: sunionstore },
+  sdiff: { arity: -2, fn: sdiff },
+  sdiffstore: { arity: -3, fn: sdiffstore },
+  smove: { arity: 4, fn: smove },
+  spop: { arity: -2, fn: spop },
+  srandmember: { arity: -2, fn: srandmember },
   incrbyfloat: { arity: 3, fn: incrbyfloat },
   scan: { arity: -2, fn: scan },
   multi: { arity: 1, fn: multi },

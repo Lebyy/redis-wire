@@ -8,10 +8,10 @@ A zero-dependency Node.js server that speaks **RESP2 and RESP3 over plain TCP**,
 
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-3B82F6?style=for-the-badge)](#-scope-and-limits)
-[![Conformance](https://img.shields.io/badge/conformance-827%2F827_steps-22D3A6?style=for-the-badge&logo=redis&logoColor=white)](#-conformance-the-deeper-axis)
-[![Tests](https://img.shields.io/badge/tests-92_passing-22D3A6?style=for-the-badge)](#-tests)
+[![Conformance](https://img.shields.io/badge/conformance-1107%2F1107_steps-22D3A6?style=for-the-badge&logo=redis&logoColor=white)](#-conformance-the-deeper-axis)
+[![Tests](https://img.shields.io/badge/tests-103_passing-22D3A6?style=for-the-badge)](#-tests)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=for-the-badge)](LICENSE)
-[![Status](https://img.shields.io/badge/status-slice_6-FBBF24?style=for-the-badge)](#-scope-and-limits)
+[![Status](https://img.shields.io/badge/status-slice_7-FBBF24?style=for-the-badge)](#-scope-and-limits)
 
 [**Why**](#-why-this-exists) · [**Run it**](#-run-it) · [**Conformance**](#-conformance-the-deeper-axis) · [**How it works**](#-how-it-works) · [**Scope**](#-scope-and-limits)
 
@@ -38,8 +38,8 @@ Numbers pulled live from the npm downloads API and the GitHub REST API when the 
 Requires **Node.js 20+**. There is no install step — the package has **zero dependencies**.
 
 ```sh
-npm test                 # 92 tests (node --test)
-npm run conformance      # 34 sessions · 827 steps vs recorded goldens
+npm test                 # 103 tests (node --test)
+npm run conformance      # 39 sessions · 1,107 steps vs recorded goldens
 npm start                # listen on 127.0.0.1:6379 (or --port 6380)
 ```
 
@@ -61,11 +61,11 @@ const server = await createServer().listen(6380);
 
 ## 🧪 Conformance — the deeper axis
 
-The harness replays **34 scripted sessions (827 steps)** from `conformance/sessions.json` and diffs every reply against what a real server sent.
+The harness replays **39 scripted sessions (1,107 steps)** from `conformance/sessions.json` and diffs every reply against what a real server sent.
 
 ```
 $ npm run conformance
-redis-wire 34/34 sessions, 827 steps compared vs recorded golden transcripts
+redis-wire 39/39 sessions, 1107 steps compared vs recorded golden transcripts
   PASS strings-resp2    50 steps
   PASS hashes-resp2     17 steps
   PASS lists-resp2      23 steps
@@ -100,29 +100,34 @@ redis-wire 34/34 sessions, 827 steps compared vs recorded golden transcripts
   PASS swapdb-resp2     31 steps
   PASS zunion-resp2     30 steps
   PASS zsets-extras-resp3 21 steps
+  PASS strings-core-resp2 54 steps
+  PASS lists-core-resp2 69 steps
+  PASS sets-core-resp2  84 steps
+  PASS expiry-core-resp2 38 steps
+  PASS core-resp3       35 steps
 ```
 
-- **Golden transcripts** in `conformance/golden/` were captured on **2026-12-26** from **`redis-server 8.12.2`** (the `redis:8-alpine` container) and re-captured for slice #6; each file records its `captured_from` string.
+- **Golden transcripts** in `conformance/golden/` were captured on **2026-12-26** from **`redis-server 8.12.2`** (the `redis:8-alpine` container) and re-captured for slice #7; each file records its `captured_from` string.
 - **Live differential** runs the same sessions against a real server and diffs both sides directly:
 
   ```sh
   REDIS_URL=redis://127.0.0.1:6379 node scripts/conformance.mjs
-  # redis-wire 34/34 sessions, 827 steps compared vs live redis
+  # redis-wire 39/39 sessions, 1107 steps compared vs live redis
   ```
 
 - What is compared: **raw RESP bytes** — reply type (`+ - : $ * % ~ > # _ ,`), bulk lengths, error wording and order. That includes the corners mocks skip: RESP3 maps/sets/push frames, `HELLO 3` negotiation, inline commands, pipelining order, `BLPOP` wake-ups across connections, and the RESP2 rule that `PUBLISH` is rejected while subscribed.
 - One documented exception: the `HELLO` reply carries server-specific `version`, connection `id` and the `modules` array. Those three fields are normalised; the rest of the map is compared field by field ([`src/conformance.js`](src/conformance.js)).
 - `conformance/report.json` is the last run's report. `test/conformance.test.js` also proves the harness **catches** a wrong byte, and re-runs the live diff whenever `REDIS_URL` is set.
 
-> Honest scope note: 827 steps is a real, reproducible slice — not "Redis-complete". The claim is byte parity on the cases we ship, and the harness is how you grow it.
+> Honest scope note: 1,107 steps is a real, reproducible slice — not "Redis-complete". The claim is byte parity on the cases we ship, and the harness is how you grow it.
 
 ## 🧱 How it works
 
-<img src="assets/flow.svg" alt="Architecture: clients connect over TCP to an incremental RESP parser, a command table and an in-memory store with lazy expiry and an injectable clock; pub/sub push frames and blocking list waiters sit alongside. A conformance harness replays 34 sessions and byte-diffs replies against redis-server 8.12.2." width="100%" />
+<img src="assets/flow.svg" alt="Architecture: clients connect over TCP to an incremental RESP parser, a command table and an in-memory store with lazy expiry and an injectable clock; pub/sub push frames and blocking list waiters sit alongside. A conformance harness replays 39 sessions and byte-diffs replies against redis-server 8.12.2." width="100%" />
 
 - **`src/resp.js`** — streaming RESP2/RESP3 parser (every type byte above) + protocol-aware encoder. Partial chunks are kept until a frame completes.
 - **`src/server.js`** — TCP server with 16 per-DB stores, per-client command queue (pipelining keeps reply order), per-client DB/name state, inline commands, `HELLO` protocol switching, `RESET`, pub/sub fan-out, blocking waiters.
-- **`src/commands.js`** — **85 commands**: strings (`SET` with `EX/PX/NX/XX/KEEPTTL`, `GET`, `INCR*`, `DECR*`, `APPEND`, `STRLEN`, `MGET`, `MSET`, `SETNX`), hashes, lists (`LPUSH/RPUSH/LPOP/RPOP/LRANGE/LLEN`, `BLPOP/BRPOP`), sets, `SCAN` with `MATCH`/`COUNT`/`TYPE`, `INCRBYFLOAT`, `EXPIRE`/`TTL`/`PTTL`, `TYPE`, `DEL`, `EXISTS`, transactions (`MULTI`/`EXEC`/`DISCARD`, `WATCH`/`UNWATCH`), `HSCAN`/`SSCAN`/`ZSCAN` (`MATCH`/`COUNT`/`HSCAN NOVALUES`), sorted sets (`ZADD` with `NX/XX/GT/LT/CH/INCR`, `ZSCORE`, `ZCARD`, `ZCOUNT`, `ZRANK`/`ZREVRANK` with `WITHSCORE`, `ZRANGE` with `REV`/`BYSCORE`/`BYLEX`/`WITHSCORES`/`LIMIT`, `ZREM`, `ZINCRBY`, `ZPOPMIN`/`ZPOPMAX`, `ZRANDMEMBER`, `ZLEXCOUNT`, `ZREMRANGEBYRANK`/`ZREMRANGEBYSCORE`, `ZUNIONSTORE`/`ZINTERSTORE` with `WEIGHTS`/`AGGREGATE`), pattern subscriptions (`PSUBSCRIBE`/`PUNSUBSCRIBE` + `pmessage`), 16 databases (`SELECT`, `DBSIZE`, `FLUSHDB`, `FLUSHALL`, `KEYS`, `RANDOMKEY`, `MOVE`, `COPY [DB n] [REPLACE]`, `SWAPDB`), and connection state (`HELLO`, `CLIENT SETNAME/GETNAME/ID/SETINFO`, `RESET`, `COMMAND`, `INFO`).
+- **`src/commands.js`** — **109 commands**: strings (`SET` with `EX/PX/NX/XX/KEEPTTL`, `GET`, `GETDEL`, `GETEX`, `INCR*`, `DECR*`, `APPEND`, `STR/LEN`/`RANGE`/`SETRANGE`, `MGET`, `MSET`, `MSETNX`, `SETNX`), hashes, lists (`LPUSH/RPUSH/LPOP/RPOP/LRANGE/LLEN`, `LTRIM`, `LINSERT`, `LPOS`, `LMOVE`, `RPOPLPUSH`, `BLPOP/BRPOP`), sets (`SADD/SREM/SMEMBERS/SISMEMBER/SCARD`, `SINTER`/`SUNION`/`SDIFF` + `STORE` variants, `SMOVE`, `SPOP`, `SRANDMEMBER`), `SCAN` with `MATCH`/`COUNT`/`TYPE`, `INCRBYFLOAT`, `EXPIRE`, `PEXPIRE`, `EXPIREAT`, `TTL`, `PTTL`, `EXPIRETIME`, `PEXPIRETIME`, `PERSIST`, `TYPE`, `DEL`, `EXISTS`, transactions (`MULTI`/`EXEC`/`DISCARD`, `WATCH`/`UNWATCH`), `HSCAN`/`SSCAN`/`ZSCAN` (`MATCH`/`COUNT`/`HSCAN NOVALUES`), sorted sets (`ZADD` with `NX/XX/GT/LT/CH/INCR`, `ZSCORE`, `ZCARD`, `ZCOUNT`, `ZRANK`/`ZREVRANK` with `WITHSCORE`, `ZRANGE` with `REV`/`BYSCORE`/`BYLEX`/`WITHSCORES`/`LIMIT`, `ZREM`, `ZINCRBY`, `ZPOPMIN`/`ZPOPMAX`, `ZRANDMEMBER`, `ZLEXCOUNT`, `ZREMRANGEBYRANK`/`ZREMRANGEBYSCORE`, `ZUNIONSTORE`/`ZINTERSTORE` with `WEIGHTS`/`AGGREGATE`), pattern subscriptions (`PSUBSCRIBE`/`PUNSUBSCRIBE` + `pmessage`), 16 databases (`SELECT`, `DBSIZE`, `FLUSHDB`, `FLUSHALL`, `KEYS`, `RANDOMKEY`, `MOVE`, `COPY [DB n] [REPLACE]`, `SWAPDB`), and connection state (`HELLO`, `CLIENT SETNAME/GETNAME/ID/SETINFO`, `RESET`, `COMMAND`, `INFO`).
 - **`src/store.js`** — in-memory keyspace with **lazy expiry**, a **sampled active-expiry tick**, per-key **modification versions** (for `WATCH`) and an **injectable clock**, so expiry and locking tests are deterministic instead of timing-dependent.
 - **`src/client.js`** — tiny RESP client used by tests and the capture script; not part of the public promise.
 - **`src/conformance.js`** + **`scripts/`** — session runner, byte diff and golden capture.
@@ -133,10 +138,10 @@ Error wording matches `redis-server` on the tested paths (e.g. `WRONGTYPE Operat
 
 ## 📋 Scope and limits
 
-**Deliberately small MVP (slice #6):**
+**Deliberately small MVP (slice #7):**
 
 - **16 databases (0–15)** with separate keyspaces, `DBSIZE`, `FLUSHDB`/`FLUSHALL` (accept `ASYNC`/`SYNC` but flush synchronously), `KEYS` globs, `RANDOMKEY`, `MOVE`, `COPY [DB n] [REPLACE]` (deep copies; TTL kept), `SWAPDB` (signals existing watched keys in either DB, like Redis), and `RESET` (clears name, DB selection, `MULTI`, watches, subscriptions and RESP3 back to RESP2). `WATCH` is scoped to the DB where it was issued. No `AUTH`/ACL, persistence, replication, clustering, TLS, Lua or streams.
-- `KEYS` returns keys in our insertion order (Redis dict order is undefined; goldens use single-key matches, multi-key results are tested order-insensitively). `RANDOMKEY` uses `Math.random()`, so the goldens only pin the empty and single-key cases. `FLUSHDB`/`FLUSHALL` signal only watched keys that exist at flush time, matching Redis (verified: `WATCH ghost` + `FLUSHALL` does **not** abort).
+- Core strings/lists/sets now match Redis 8: `GETEX` (`EX/PX/EXAT/PXAT/PERSIST`) touches the key only when the TTL actually changes; `SETRANGE` pads with NUL bytes; `MSETNX` is all-or-nothing; `LPOS` implements `RANK`/`COUNT`/`MAXLEN` exactly on the probed cases; `LMOVE` checks the destination type before popping; set algebra orders integer members numerically and returns RESP3 sets (`~`) for `SINTER`/`SUNION`/`SDIFF` while `SPOP count` is a set and `SRANDMEMBER count` stays an array. Not implemented: `GETSET`, `BIT*` commands, `LMPOP`/`BLMPOP`, `SINTERCARD`, `OBJECT`, expiry options (`NX/XX/GT/LT` on `EXPIRE`/`EXPIREAT`/`PEXPIRE`). `KEYS` returns keys in our insertion order (Redis dict order is undefined; goldens use single-key matches, multi-key results are tested order-insensitively). `RANDOMKEY` uses `Math.random()`, so the goldens only pin the empty and single-key cases. `FLUSHDB`/`FLUSHALL` signal only watched keys that exist at flush time, matching Redis (verified: `WATCH ghost` + `FLUSHALL` does **not** abort).
 - `WATCH`/`UNWATCH` implement optimistic locking with per-key modification versions: any write (including lazy or active expiry deletions and `FLUSHALL`) between `WATCH` and `EXEC` makes `EXEC` return nil (RESP2 `*-1` / RESP3 `_`). `WATCH` inside `MULTI` errors; `UNWATCH` inside `MULTI` is queued; `RESET` is not implemented. Blocking commands inside `EXEC` work but are not in the golden matrix.
 - `SCAN`/`HSCAN`/`SSCAN`/`ZSCAN` cursors are **opaque**: byte-goldens cover completed scans (cursor `0`) and small collections (Redis listpack/intset behaviour returns everything in one call), while multi-step cursor values follow our own paging scheme, not Redis's hash-table cursors. `MATCH`/`COUNT` are supported on all three; `TYPE` only on `SCAN`; `HSCAN NOVALUES` is supported (and rejected on the others).
 - `INCRBYFLOAT` uses IEEE doubles; Redis uses `long double`. Results on the simple decimal cases in the goldens match byte-for-byte, but extreme magnitudes can differ in the last digits.
@@ -152,7 +157,7 @@ Error wording matches `redis-server` on the tested paths (e.g. `WRONGTYPE Operat
 ## 🧨 Tests
 
 ```sh
-npm test          # 92 tests, node:test, no dependencies
+npm test          # 103 tests, node:test, no dependencies
 ```
 
 - `test/resp.test.js` — encodings for RESP2 vs RESP3, incremental parsing, binary safety.
@@ -164,13 +169,14 @@ npm test          # 92 tests, node:test, no dependencies
 - `test/slice4.test.js` — ZADD flag matrix (NX/XX/GT/LT/CH/INCR), score formatting thresholds, tie ordering, ZRANGE/`BYSCORE`/`BYLEX`/`LIMIT`, RESP3 doubles/nested pairs, ZREM/ZINCRBY lifecycle, ZSCAN paging, WATCH invalidation by writes vs no-op ZADD.
 - `test/slice5.test.js` — SELECT isolation and error wording, per-DB `DBSIZE`/`SCAN`/`KEYS`, `FLUSHDB` vs `FLUSHALL` scoping and watch invalidation, `MOVE`/`COPY` across DBs (occupied targets, REPLACE, deep copies, TTL, invalid DB), KEYS globs/RANDOMKEY, CLIENT SETNAME/GETNAME rules, RESET semantics, cross-DB WATCH scoping.
 - `test/slice6.test.js` — ZPOPMIN/ZPOPMAX order/counts/ties/RESP3 shapes, ZRANDMEMBER counts and WITHSCORES, ZLEXCOUNT, ZREMRANGEBYRANK/SCORE, ZUNIONSTORE/ZINTERSTORE weights/aggregates/sets/errors, SWAPDB data swap, errors and watch signalling.
+- `test/slice7.test.js` — GETDEL/GETEX (incl. injected-clock EXAT/PXAT), SETRANGE/GETRANGE/MSETNX, LTRIM/LINSERT/LPOS/LMOVE/RPOPLPUSH (rotation, wrong-typed destinations), set algebra + STORE variants, SMOVE/SPOP/SRANDMEMBER counts, EXPIREAT/PEXPIRE/EXPIRETIME/PEXPIRETIME/PERSIST, WATCH invalidation.
 - `test/conformance.test.js` — all golden sessions byte-for-byte, plus the live differential when `REDIS_URL` is set.
 
 CI runs on Node **20** and **22** with a `redis:8-alpine` service container, so the live differential is part of every push — see [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## 🗺️ Next slices
 
-- Next: `ZRANGEBYSCORE`/`ZRANGEBYLEX` aliases, `ZDIFF`/`ZDIFFSTORE`, `ZREMRANGEBYLEX`, `ZRANGESTORE`; active-expiry tuning; then publish to npm.
+- Next: `ZRANGEBYSCORE`/`ZRANGEBYLEX` aliases, `ZDIFF`/`ZDIFFSTORE`, `ZRANGESTORE`, `GETSET`, `LMPOP`, `SINTERCARD`, expiry options; active-expiry tuning; then publish to npm.
 - Optional: a `redis-wire` CLI flag to serve a test fixture from disk.
 
 ## 📜 License

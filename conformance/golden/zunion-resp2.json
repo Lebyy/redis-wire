@@ -1,7 +1,7 @@
 {
   "name": "zunion-resp2",
-  "captured_at": "2026-12-26T15:23:33.636Z",
-  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T15:23:33.118Z)",
+  "captured_at": "2026-12-26T15:43:27.271Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T15:43:26.695Z)",
   "steps": [
     "+OK\r\n",
     ":2\r\n",
