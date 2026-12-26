@@ -4,7 +4,7 @@
 // when one command produces several replies, e.g. SUBSCRIBE).
 
 import {
-  Simple, Err, Bulk, Int, NullV, Arr, MapV, SetV, PushV,
+  Simple, Err, Bulk, Int, NullV, Arr, MapV, SetV, PushV, DoubleV,
 } from './resp.js';
 import { globMatch } from './glob.js';
 
@@ -492,6 +492,353 @@ function publish({ args, server }) {
   return Int(server.publish(args[1], args[2]));
 }
 
+/* ---------------------------------------------------------- sorted sets */
+
+function expectZset(entry) {
+  if (entry.kind !== 'zset') throw new CommandError(WRONGTYPE);
+  return entry.value;
+}
+
+/** Redis prints scores with shortest round-trip digits, scientific only for
+ *  |x| >= 1e20 or |x| < 1e-6 (thresholds checked against redis-server 8.12.2). */
+export function formatScore(n) {
+  if (Number.isNaN(n)) return 'nan';
+  if (n === Infinity) return 'inf';
+  if (n === -Infinity) return '-inf';
+  if (n === 0) return '0';
+  const abs = Math.abs(n);
+  if (abs >= 1e20 || abs < 1e-6) return n.toExponential();
+  return String(n);
+}
+
+function scoreReply(n, protocol) {
+  return protocol >= 3 ? DoubleV(n) : Bulk(formatScore(n));
+}
+
+function compareBytes(a, b) {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/** Entries ordered by score ascending, then member bytewise (ties). */
+function sortedEntries(map) {
+  return [...map.entries()].sort((a, b) => {
+    if (a[1] < b[1]) return -1;
+    if (a[1] > b[1]) return 1;
+    return compareBytes(a[0], b[0]);
+  });
+}
+
+function parseScoreBound(text) {
+  const exclusive = text.startsWith('(');
+  const value = parseFloatStrict(exclusive ? text.slice(1) : text);
+  if (value === null) return null;
+  return { value, exclusive };
+}
+
+function parseLexBound(text) {
+  if (text === '-') return { kind: 'neg' };
+  if (text === '+') return { kind: 'pos' };
+  if (text.startsWith('[')) return { kind: 'inc', value: text.slice(1) };
+  if (text.startsWith('(')) return { kind: 'exc', value: text.slice(1) };
+  return null;
+}
+
+function lexMinOk(member, bound) {
+  if (bound.kind === 'neg') return true;
+  if (bound.kind === 'pos') return false;
+  const c = compareBytes(member, bound.value);
+  return bound.kind === 'inc' ? c >= 0 : c > 0;
+}
+
+function lexMaxOk(member, bound) {
+  if (bound.kind === 'pos') return true;
+  if (bound.kind === 'neg') return false;
+  const c = compareBytes(member, bound.value);
+  return bound.kind === 'inc' ? c <= 0 : c < 0;
+}
+
+function zadd(ctx) {
+  const { args, store, protocol } = ctx;
+  let nx = false;
+  let xx = false;
+  let gt = false;
+  let lt = false;
+  let ch = false;
+  let incr = false;
+  let i = 2;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'NX') nx = true;
+    else if (opt === 'XX') xx = true;
+    else if (opt === 'GT') gt = true;
+    else if (opt === 'LT') lt = true;
+    else if (opt === 'CH') ch = true;
+    else if (opt === 'INCR') incr = true;
+    else break;
+    i += 1;
+  }
+  if (nx && xx) throw new CommandError('ERR XX and NX options at the same time are not compatible');
+  if ((gt && lt) || (nx && (gt || lt))) {
+    throw new CommandError('ERR GT, LT, and/or NX options at the same time are not compatible');
+  }
+  const rest = args.length - i;
+  if (rest < 2 || rest % 2 !== 0) throw new CommandError(SYNTAX);
+  if (incr && rest !== 2) throw new CommandError('ERR INCR option supports a single increment-element pair');
+
+  const pairs = [];
+  for (let j = i; j < args.length; j += 2) {
+    const score = parseFloatStrict(args[j]);
+    if (score === null) throw new CommandError('ERR value is not a valid float');
+    pairs.push([score, args[j + 1]]);
+  }
+
+  const key = args[1];
+  const entry = store.get(key);
+  const map = entry ? expectZset(entry) : new Map();
+  const expiresAt = entry ? entry.expiresAt : null;
+
+  if (incr) {
+    const [delta, member] = pairs[0];
+    const existing = map.get(member);
+    const target = (existing ?? 0) + delta;
+    if (Number.isNaN(target)) throw new CommandError('ERR resulting score is not a number (NaN)');
+    let ok = true;
+    if (existing !== undefined) {
+      if (nx) ok = false;
+      else if (gt && !(target > existing)) ok = false;
+      else if (lt && !(target < existing)) ok = false;
+    } else if (xx) {
+      ok = false;
+    }
+    if (!ok) return NullV('bulk');
+    map.set(member, target);
+    store.put(key, { kind: 'zset', value: map, expiresAt });
+    return scoreReply(target, protocol);
+  }
+
+  let added = 0;
+  let changed = 0;
+  for (const [score, member] of pairs) {
+    const existing = map.get(member);
+    if (existing === undefined) {
+      if (xx) continue;
+      map.set(member, score);
+      added += 1;
+    } else {
+      if (nx) continue;
+      if (gt && !(score > existing)) continue;
+      if (lt && !(score < existing)) continue;
+      if (score !== existing) {
+        map.set(member, score);
+        changed += 1;
+      }
+    }
+  }
+  if (added > 0 || changed > 0) store.put(key, { kind: 'zset', value: map, expiresAt });
+  return Int(ch ? added + changed : added);
+}
+
+function zscore({ args, store, protocol }) {
+  const entry = store.get(args[1]);
+  if (!entry) return NullV('bulk');
+  const map = expectZset(entry);
+  if (!map.has(args[2])) return NullV('bulk');
+  return scoreReply(map.get(args[2]), protocol);
+}
+
+function zcard({ args, store }) {
+  const entry = store.get(args[1]);
+  if (!entry) return Int(0);
+  return Int(expectZset(entry).size);
+}
+
+function zcount({ args, store }) {
+  const min = parseScoreBound(args[2]);
+  const max = parseScoreBound(args[3]);
+  if (min === null || max === null) throw new CommandError('ERR min or max is not a float');
+  const entry = store.get(args[1]);
+  if (!entry) return Int(0);
+  const map = expectZset(entry);
+  let n = 0;
+  for (const score of map.values()) {
+    const low = min.exclusive ? score > min.value : score >= min.value;
+    const high = max.exclusive ? score < max.value : score <= max.value;
+    if (low && high) n += 1;
+  }
+  return Int(n);
+}
+
+function zrankBase(ctx, reverse) {
+  const { args, store, protocol } = ctx;
+  const name = args[0].toLowerCase();
+  if (args.length > 4) throw new CommandError(`ERR wrong number of arguments for '${name}' command`);
+  let withScore = false;
+  if (args.length === 4) {
+    if (args[3].toUpperCase() !== 'WITHSCORE') throw new CommandError(SYNTAX);
+    withScore = true;
+  }
+  const entry = store.get(args[1]);
+  if (!entry) return withScore ? NullV('array') : NullV('bulk');
+  const map = expectZset(entry);
+  if (!map.has(args[2])) return withScore ? NullV('array') : NullV('bulk');
+  const entries = sortedEntries(map);
+  let index = entries.findIndex(([member]) => member === args[2]);
+  if (reverse) index = entries.length - 1 - index;
+  if (!withScore) return Int(index);
+  return Arr([Int(index), scoreReply(map.get(args[2]), protocol)]);
+}
+
+function zrank(ctx) { return zrankBase(ctx, false); }
+function zrevrank(ctx) { return zrankBase(ctx, true); }
+
+function zrem({ args, store }) {
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  const map = expectZset(entry);
+  let removed = 0;
+  for (const member of args.slice(2)) {
+    if (map.delete(member)) removed += 1;
+  }
+  if (removed > 0) {
+    if (map.size === 0) store.del(key);
+    else store.touch(key);
+  }
+  return Int(removed);
+}
+
+function zincrby({ args, store, protocol }) {
+  const delta = parseFloatStrict(args[2]);
+  if (delta === null) throw new CommandError('ERR value is not a valid float');
+  const key = args[1];
+  const member = args[3];
+  const entry = store.get(key);
+  const map = entry ? expectZset(entry) : new Map();
+  const existing = map.get(member);
+  const target = (existing ?? 0) + delta;
+  if (Number.isNaN(target)) throw new CommandError('ERR resulting score is not a number (NaN)');
+  map.set(member, target);
+  store.put(key, { kind: 'zset', value: map, expiresAt: entry ? entry.expiresAt : null });
+  return scoreReply(target, protocol);
+}
+
+function zrange({ args, store, protocol }) {
+  const key = args[1];
+  let withScores = false;
+  let rev = false;
+  let byScore = false;
+  let byLex = false;
+  let limit = null;
+  let i = 4;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'WITHSCORES') {
+      withScores = true;
+      i += 1;
+    } else if (opt === 'REV') {
+      rev = true;
+      i += 1;
+    } else if (opt === 'BYSCORE') {
+      byScore = true;
+      i += 1;
+    } else if (opt === 'BYLEX') {
+      byLex = true;
+      i += 1;
+    } else if (opt === 'LIMIT') {
+      if (i + 2 >= args.length) throw new CommandError(SYNTAX);
+      const offset = parseInt64(args[i + 1]);
+      const count = parseInt64(args[i + 2]);
+      if (offset === null || count === null) throw new CommandError(NOT_INT);
+      limit = { offset: Number(offset), count: Number(count) };
+      i += 3;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+  if (byScore && byLex) throw new CommandError(SYNTAX);
+  if (limit && !byScore && !byLex) {
+    throw new CommandError('ERR syntax error, LIMIT is only supported in combination with either BYSCORE or BYLEX');
+  }
+
+  let start = 0n;
+  let stop = 0n;
+  let scoreMin = null;
+  let scoreMax = null;
+  let lexMin = null;
+  let lexMax = null;
+  if (byScore) {
+    const minText = rev ? args[3] : args[2];
+    const maxText = rev ? args[2] : args[3];
+    scoreMin = parseScoreBound(minText);
+    scoreMax = parseScoreBound(maxText);
+    if (scoreMin === null || scoreMax === null) throw new CommandError('ERR min or max is not a float');
+  } else if (byLex) {
+    const minText = rev ? args[3] : args[2];
+    const maxText = rev ? args[2] : args[3];
+    lexMin = parseLexBound(minText);
+    lexMax = parseLexBound(maxText);
+    if (lexMin === null || lexMax === null) throw new CommandError('ERR min or max not valid string range item');
+  } else {
+    start = parseInt64(args[2]);
+    stop = parseInt64(args[3]);
+    if (start === null || stop === null) throw new CommandError(NOT_INT);
+  }
+
+  const entry = store.get(key);
+  if (!entry) return Arr([]);
+  const map = expectZset(entry);
+  let entries = sortedEntries(map);
+
+  let selected;
+  if (byScore) {
+    selected = entries.filter(([, score]) => {
+      const low = scoreMin.exclusive ? score > scoreMin.value : score >= scoreMin.value;
+      const high = scoreMax.exclusive ? score < scoreMax.value : score <= scoreMax.value;
+      return low && high;
+    });
+    if (rev) selected = [...selected].reverse();
+  } else if (byLex) {
+    selected = entries.filter(([member]) => lexMinOk(member, lexMin) && lexMaxOk(member, lexMax));
+    if (rev) selected = [...selected].reverse();
+  } else {
+    entries = rev ? [...entries].reverse() : entries;
+    const len = entries.length;
+    let s = start < 0n ? len + Number(start) : Number(start);
+    let e = stop < 0n ? len + Number(stop) : Number(stop);
+    if (s < 0) s = 0;
+    if (e >= len) e = len - 1;
+    selected = s > e || s >= len ? [] : entries.slice(s, e + 1);
+  }
+
+  if (limit) {
+    const offset = Math.max(0, limit.offset);
+    selected = limit.count < 0
+      ? selected.slice(offset)
+      : selected.slice(offset, offset + limit.count);
+  }
+
+  if (!withScores) return Arr(selected.map(([member]) => Bulk(member)));
+  if (protocol >= 3) return Arr(selected.map(([member, score]) => Arr([Bulk(member), DoubleV(score)])));
+  return Arr(selected.flatMap(([member, score]) => [Bulk(member), Bulk(formatScore(score))]));
+}
+
+function zscan({ args, store }) {
+  const cursor = parseCursor(args[2]);
+  const { pattern, count } = parseCursorOptions(args, 3);
+  const entry = store.get(args[1]);
+  if (!entry) return Arr([Bulk('0'), Arr([])]);
+  const map = expectZset(entry);
+  const members = sortedEntries(map).filter(([member]) => globMatch(pattern, member));
+  // Small sorted sets are listpack-encoded in Redis and returned in one call.
+  const effective = map.size <= 128 ? members.length : count;
+  const index = cursor > BigInt(members.length) ? members.length : Number(cursor);
+  const batch = members.slice(index, index + effective);
+  const next = index + effective >= members.length ? '0' : String(index + effective);
+  const flat = [];
+  for (const [member, score] of batch) flat.push(Bulk(member), Bulk(formatScore(score)));
+  return Arr([Bulk(next), Arr(flat)]);
+}
+
 /* -------------------------------------------------------------- floats */
 
 function parseFloatStrict(text) {
@@ -632,7 +979,8 @@ function parseCursorOptions(args, start, { allowNoValues = false } = {}) {
         count = Number(n);
       }
       i += 2;
-    } else if (allowNoValues && opt === 'NOVALUES') {
+    } else if (opt === 'NOVALUES') {
+      if (!allowNoValues) throw new CommandError('ERR NOVALUES option can only be used in HSCAN');
       noValues = true;
       i += 1;
     } else {
@@ -757,6 +1105,16 @@ export const table = {
   mset: { arity: -3, fn: mset },
   setnx: { arity: 3, fn: setnx },
   expire: { arity: 3, fn: expire },
+  zadd: { arity: -4, fn: zadd },
+  zscore: { arity: 3, fn: zscore },
+  zcard: { arity: 2, fn: zcard },
+  zcount: { arity: 4, fn: zcount },
+  zrank: { arity: -3, fn: zrank },
+  zrevrank: { arity: -3, fn: zrevrank },
+  zrange: { arity: -4, fn: zrange },
+  zrem: { arity: -3, fn: zrem },
+  zincrby: { arity: 4, fn: zincrby },
+  zscan: { arity: -3, fn: zscan },
   ttl: { arity: 2, fn: ttl },
   pttl: { arity: 2, fn: pttl },
   hset: { arity: -4, fn: hset },

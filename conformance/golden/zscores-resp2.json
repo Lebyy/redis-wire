@@ -1,0 +1,26 @@
+{
+  "name": "zscores-resp2",
+  "captured_at": "2026-12-26T15:01:35.087Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T15:01:34.672Z)",
+  "steps": [
+    "+OK\r\n",
+    ":10\r\n",
+    "$1\r\n1\r\n",
+    "$3\r\n1.5\r\n",
+    "$1\r\n0\r\n",
+    "$5\r\n1e+20\r\n",
+    "$4\r\n1e-7\r\n",
+    "$17\r\n3.141592653589793\r\n",
+    "$19\r\n0.30000000000000004\r\n",
+    "$19\r\n1000000000000000000\r\n",
+    "$8\r\n0.000001\r\n",
+    "$16\r\n1000000000000000\r\n",
+    "$-1\r\n",
+    "$3\r\n0.2\r\n",
+    "$3\r\n0.4\r\n",
+    "$3\r\n0.4\r\n",
+    "-ERR value is not a valid float\r\n",
+    "*22\r\n$4\r\nzero\r\n$1\r\n0\r\n$4\r\ntiny\r\n$4\r\n1e-7\r\n$5\r\nsmall\r\n$8\r\n0.000001\r\n$6\r\ntricky\r\n$19\r\n0.30000000000000004\r\n$2\r\nzz\r\n$3\r\n0.4\r\n$3\r\none\r\n$1\r\n1\r\n$7\r\nonehalf\r\n$3\r\n1.5\r\n$2\r\npi\r\n$17\r\n3.141592653589793\r\n$3\r\nmid\r\n$16\r\n1000000000000000\r\n$3\r\nbig\r\n$19\r\n1000000000000000000\r\n$4\r\nhuge\r\n$5\r\n1e+20\r\n",
+    "*8\r\n$4\r\nzero\r\n$1\r\n0\r\n$4\r\ntiny\r\n$4\r\n1e-7\r\n$5\r\nsmall\r\n$8\r\n0.000001\r\n$6\r\ntricky\r\n$19\r\n0.30000000000000004\r\n"
+  ]
+}

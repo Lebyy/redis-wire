@@ -1,7 +1,7 @@
 {
   "name": "blocking-resp2",
-  "captured_at": "2026-12-26T14:48:36.731Z",
-  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:48:36.403Z)",
+  "captured_at": "2026-12-26T15:01:34.979Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T15:01:34.672Z)",
   "steps": [
     "+OK\r\n",
     null,

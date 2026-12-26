@@ -1,7 +1,7 @@
 {
   "name": "psub-resp2",
-  "captured_at": "2026-12-26T14:48:36.764Z",
-  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:48:36.403Z)",
+  "captured_at": "2026-12-26T15:01:35.024Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T15:01:34.672Z)",
   "steps": [
     "+OK\r\n",
     "*3\r\n$10\r\npsubscribe\r\n$5\r\nnews*\r\n:1\r\n",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:52:23.626Z",
+  "generatedAt": "2026-12-26T15:04:05.750Z",
   "target": "live redis",
   "results": [
     {
@@ -137,12 +137,52 @@
       "pass": true,
       "failures": [],
       "failureCount": 0
+    },
+    {
+      "name": "zsets-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 56,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zscores-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 19,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zrange-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 38,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zscan-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 12,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zsets-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 22,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
     }
   ],
   "totals": {
-    "sessions": 17,
-    "passed": 17,
+    "sessions": 22,
+    "passed": 22,
     "failed": 0,
-    "steps": 359
+    "steps": 506
   }
 }
