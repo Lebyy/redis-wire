@@ -1,0 +1,21 @@
+{
+  "name": "sets-resp2",
+  "captured_at": "2026-12-26T14:08:51.205Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:08:51.066Z)",
+  "steps": [
+    "+OK\r\n",
+    ":3\r\n",
+    "*3\r\n$1\r\n1\r\n$1\r\n2\r\n$1\r\n3\r\n",
+    ":1\r\n",
+    ":0\r\n",
+    ":3\r\n",
+    ":1\r\n",
+    ":0\r\n",
+    "*2\r\n$1\r\n2\r\n$1\r\n3\r\n",
+    ":1\r\n",
+    ":3\r\n",
+    "+OK\r\n",
+    "-WRONGTYPE Operation against a key holding the wrong kind of value\r\n",
+    "*0\r\n"
+  ]
+}

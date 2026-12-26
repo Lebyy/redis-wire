@@ -1,0 +1,16 @@
+{
+  "name": "pubsub-resp2",
+  "captured_at": "2026-12-26T14:08:51.311Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:08:51.066Z)",
+  "steps": [
+    "+OK\r\n",
+    "*3\r\n$9\r\nsubscribe\r\n$2\r\nch\r\n:1\r\n",
+    ":1\r\n",
+    "*3\r\n$7\r\nmessage\r\n$2\r\nch\r\n$5\r\nhello\r\n",
+    ":1\r\n",
+    "*3\r\n$7\r\nmessage\r\n$2\r\nch\r\n$5\r\nagain\r\n",
+    "*3\r\n$11\r\nunsubscribe\r\n$2\r\nch\r\n:0\r\n",
+    ":0\r\n",
+    "+PONG\r\n"
+  ]
+}

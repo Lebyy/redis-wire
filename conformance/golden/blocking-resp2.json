@@ -1,0 +1,16 @@
+{
+  "name": "blocking-resp2",
+  "captured_at": "2026-12-26T14:08:51.410Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:08:51.066Z)",
+  "steps": [
+    "+OK\r\n",
+    null,
+    ":1\r\n",
+    "*2\r\n$3\r\nblk\r\n$1\r\na\r\n",
+    ":2\r\n",
+    "*2\r\n$4\r\nblk2\r\n$1\r\nx\r\n",
+    "*2\r\n$4\r\nblk2\r\n$1\r\ny\r\n",
+    "*-1\r\n",
+    ":0\r\n"
+  ]
+}

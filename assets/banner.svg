@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="rw-banner-title rw-banner-desc">
+  <title id="rw-banner-title">redis-wire — a Redis RESP2/RESP3 wire-protocol server in Node.js</title>
+  <desc id="rw-banner-desc">Dark banner with the redis-wire wordmark, the subtitle "a Redis RESP2 / RESP3 wire server in Node.js", pills for RESP2, RESP3, zero runtime dependencies and Node 20+, and a terminal strip showing redis-cli setting a key and getting OK.</desc>
+  <defs>
+    <linearGradient id="rw-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1020"/>
+      <stop offset="1" stop-color="#141f38"/>
+    </linearGradient>
+    <linearGradient id="rw-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff4438"/>
+      <stop offset="1" stop-color="#22d3a6"/>
+    </linearGradient>
+    <pattern id="rw-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.045"/>
+    </pattern>
+    <style>
+      .rw-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .rw-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="360" rx="22" fill="url(#rw-bg)"/>
+  <rect width="1280" height="360" rx="22" fill="url(#rw-grid)"/>
+
+  <!-- wires -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M-20 92 C 220 40, 380 150, 640 96 S 1040 30, 1310 88" stroke="url(#rw-accent)" stroke-opacity="0.22" stroke-width="2"/>
+    <path d="M-20 292 C 260 344, 470 258, 700 310 S 1080 356, 1310 288" stroke="url(#rw-accent)" stroke-opacity="0.16" stroke-width="2"/>
+    <path d="M-20 196 C 300 150, 520 232, 760 180 S 1120 140, 1310 200" stroke="#22d3a6" stroke-opacity="0.10" stroke-width="2"/>
+  </g>
+  <g fill="url(#rw-accent)">
+    <circle cx="214" cy="73" r="4" opacity="0.7"/>
+    <circle cx="523" cy="120" r="3" opacity="0.55"/>
+    <circle cx="946" cy="71" r="3" opacity="0.5"/>
+    <circle cx="410" cy="300" r="3" opacity="0.45"/>
+    <circle cx="1054" cy="330" r="4" opacity="0.55"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="72" y="148" class="rw-sans" font-size="88" font-weight="800" fill="#f8fafc" letter-spacing="-1">redis-wire</text>
+  <rect x="72" y="168" width="196" height="6" rx="3" fill="url(#rw-accent)"/>
+  <text x="74" y="214" class="rw-sans" font-size="25" fill="#9fb0cc">a Redis RESP2 / RESP3 wire server in Node.js</text>
+
+  <!-- pills -->
+  <g class="rw-mono" font-size="16" font-weight="600">
+    <rect x="72" y="250" width="118" height="40" rx="20" fill="#ff4438" fill-opacity="0.14" stroke="#ff4438" stroke-opacity="0.45"/>
+    <text x="131" y="276" fill="#ff8f85" text-anchor="middle">RESP2</text>
+
+    <rect x="204" y="250" width="118" height="40" rx="20" fill="#22d3a6" fill-opacity="0.12" stroke="#22d3a6" stroke-opacity="0.45"/>
+    <text x="263" y="276" fill="#7ee8cd" text-anchor="middle">RESP3</text>
+
+    <rect x="336" y="250" width="236" height="40" rx="20" fill="#f8fafc" fill-opacity="0.05" stroke="#f8fafc" stroke-opacity="0.18"/>
+    <text x="454" y="276" fill="#cbd5e1" text-anchor="middle">0 runtime deps</text>
+
+    <rect x="586" y="250" width="176" height="40" rx="20" fill="#f8fafc" fill-opacity="0.05" stroke="#f8fafc" stroke-opacity="0.18"/>
+    <text x="674" y="276" fill="#cbd5e1" text-anchor="middle">Node ≥ 20</text>
+  </g>
+
+  <!-- terminal -->
+  <g>
+    <rect x="800" y="72" width="416" height="214" rx="16" fill="#050912" stroke="#ffffff" stroke-opacity="0.10"/>
+    <rect x="800" y="72" width="416" height="38" rx="16" fill="#0d1628"/>
+    <rect x="800" y="94" width="416" height="16" fill="#0d1628"/>
+    <circle cx="828" cy="91" r="6" fill="#ff5f57"/>
+    <circle cx="850" cy="91" r="6" fill="#febc2e"/>
+    <circle cx="872" cy="91" r="6" fill="#28c840"/>
+    <text x="1030" y="97" class="rw-mono" font-size="13" fill="#64748b" text-anchor="middle">redis-cli -p 6380</text>
+
+    <text x="822" y="146" class="rw-mono" font-size="15" fill="#7dd3fc">$ redis-cli -p 6380 SET k v</text>
+    <text x="822" y="172" class="rw-mono" font-size="15" fill="#22d3a6">+OK</text>
+    <text x="822" y="206" class="rw-mono" font-size="15" fill="#7dd3fc">$ redis-cli -p 6380 HGETALL h</text>
+    <text x="822" y="232" class="rw-mono" font-size="15" fill="#e2e8f0">%2 f → 1   g → 2</text>
+    <text x="822" y="264" class="rw-mono" font-size="13" fill="#64748b"># plain TCP · stock client · no binary</text>
+  </g>
+
+  <!-- footer proof line -->
+  <text x="72" y="332" class="rw-mono" font-size="15" fill="#7c8ba1">✓ 8/8 conformance sessions · 153 steps byte-diffed against redis-server 8.12.2</text>
+</svg>

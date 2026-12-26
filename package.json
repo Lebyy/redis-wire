@@ -1,0 +1,28 @@
+{
+  "name": "redis-wire",
+  "version": "0.1.0",
+  "description": "Zero-dependency Redis RESP2/RESP3 wire-protocol server in Node.js, verified by byte-diff conformance against real redis-server.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./resp": "./src/resp.js",
+    "./client": "./src/client.js"
+  },
+  "bin": {
+    "redis-wire": "./bin/redis-wire.js"
+  },
+  "files": ["src", "bin", "assets", "conformance/sessions.json", "conformance/golden", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node bin/redis-wire.js",
+    "conformance": "node scripts/conformance.mjs",
+    "capture": "node scripts/capture-goldens.mjs"
+  },
+  "keywords": ["redis", "resp", "resp3", "server", "mock", "testing", "in-memory", "zero-dependency"],
+  "license": "MIT",
+  "author": "Lebyy",
+  "repository": { "type": "git", "url": "git+https://github.com/Lebyy/redis-wire.git" },
+  "dependencies": {}
+}

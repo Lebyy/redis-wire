@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-26T14:09:11.331Z",
+  "target": "live redis",
+  "results": [
+    {
+      "name": "strings-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 50,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "hashes-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 17,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "lists-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 23,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "sets-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 14,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "resp3-types",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 24,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "pubsub-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 9,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "pubsub-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 8,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "blocking-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 8,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    }
+  ],
+  "totals": {
+    "sessions": 8,
+    "passed": 8,
+    "failed": 0,
+    "steps": 153
+  }
+}

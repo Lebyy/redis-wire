@@ -1,0 +1,24 @@
+{
+  "name": "hashes-resp2",
+  "captured_at": "2026-12-26T14:08:51.075Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:08:51.066Z)",
+  "steps": [
+    "+OK\r\n",
+    ":2\r\n",
+    ":0\r\n",
+    "$1\r\n9\r\n",
+    "$-1\r\n",
+    "*4\r\n$1\r\nf\r\n$1\r\n9\r\n$1\r\ng\r\n$1\r\n2\r\n",
+    "*2\r\n$1\r\nf\r\n$1\r\ng\r\n",
+    ":1\r\n",
+    ":0\r\n",
+    "*2\r\n$1\r\nf\r\n$1\r\n9\r\n",
+    ":12\r\n",
+    ":1\r\n",
+    "-ERR hash value is not an integer\r\n",
+    "-ERR wrong number of arguments for 'hset' command\r\n",
+    "-ERR wrong number of arguments for 'hset' command\r\n",
+    "*4\r\n$1\r\nf\r\n$2\r\n12\r\n$3\r\nbad\r\n$1\r\nx\r\n",
+    "*0\r\n"
+  ]
+}
