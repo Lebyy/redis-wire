@@ -923,13 +923,13 @@ function multi({ client }) {
   return Simple('OK');
 }
 
-async function exec({ client, store, execute }) {
+async function exec({ client, server, execute }) {
   if (!client.multi) throw new CommandError('ERR EXEC without MULTI');
   const tx = client.multi;
   client.multi = null;
-  const watched = [...client.watched.entries()];
+  const watched = [...client.watched.values()];
   client.watched.clear();
-  const casDirty = watched.some(([key, version]) => store.version(key) !== version);
+  const casDirty = watched.some((entry) => server.stores[entry.db].version(entry.key) !== entry.version);
   if (tx.dirty) throw new CommandError('EXECABORT Transaction discarded because of previous errors.');
   if (casDirty) return NullV('array');
   const replies = [];
@@ -946,7 +946,9 @@ function discard({ client }) {
 
 function watch({ args, client, store }) {
   if (client.multi) throw new CommandError('ERR WATCH inside MULTI is not allowed');
-  for (const key of args.slice(1)) client.watched.set(key, store.version(key));
+  for (const key of args.slice(1)) {
+    client.watched.set(`${client.db}\u0000${key}`, { db: client.db, key, version: store.version(key) });
+  }
   return Simple('OK');
 }
 
@@ -1052,23 +1054,152 @@ function hello({ args, client }) {
 
 function clientCmd({ args, client }) {
   const sub = args[1].toUpperCase();
-  if (sub === 'SETINFO') return Simple('OK');
-  if (sub === 'SETNAME') return Simple('OK');
-  if (sub === 'GETNAME') return NullV('bulk');
-  if (sub === 'ID') return Int(client.id);
+  if (sub === 'SETINFO') {
+    if (args.length < 4 || (args.length - 2) % 2 !== 0) {
+      throw new CommandError("ERR wrong number of arguments for 'client|setinfo' command");
+    }
+    return Simple('OK');
+  }
+  if (sub === 'SETNAME') {
+    if (args.length !== 3) throw new CommandError("ERR wrong number of arguments for 'client|setname' command");
+    const name = args[2];
+    if (name !== '') {
+      for (let i = 0; i < name.length; i += 1) {
+        const code = name.charCodeAt(i);
+        if (code < 33 || code > 126) {
+          throw new CommandError('ERR Client names cannot contain spaces, newlines or special characters.');
+        }
+      }
+    }
+    client.name = name === '' ? null : name;
+    return Simple('OK');
+  }
+  if (sub === 'GETNAME') {
+    if (args.length !== 2) throw new CommandError("ERR wrong number of arguments for 'client|getname' command");
+    return client.name === null ? NullV('bulk') : Bulk(client.name);
+  }
+  if (sub === 'ID') {
+    if (args.length !== 2) throw new CommandError("ERR wrong number of arguments for 'client|id' command");
+    return Int(client.id);
+  }
   throw new CommandError(
     `ERR Unknown subcommand or wrong number of arguments for '${args[1]}'. Try CLIENT HELP.`,
   );
 }
 
-function select({ args }) {
-  if (parseInt64(args[1]) === null) throw new CommandError(NOT_INT);
+function checkDbIndex(text) {
+  const n = parseInt64(text);
+  if (n === null) throw new CommandError(NOT_INT);
+  if (n < 0n || n > 15n) throw new CommandError('ERR DB index is out of range');
+  return Number(n);
+}
+
+function select({ args, client }) {
+  client.db = checkDbIndex(args[1]);
   return Simple('OK');
 }
 
-function flushall({ store }) {
+function checkFlushArgs(args) {
+  if (args.length > 2) throw new CommandError(SYNTAX);
+  if (args.length === 2) {
+    const mode = args[1].toUpperCase();
+    if (mode !== 'ASYNC' && mode !== 'SYNC') throw new CommandError(SYNTAX);
+  }
+}
+
+function flushall({ args, server }) {
+  checkFlushArgs(args);
+  for (const dbStore of server.stores) dbStore.clear();
+  return Simple('OK');
+}
+
+function flushdb({ args, store }) {
+  checkFlushArgs(args);
   store.clear();
   return Simple('OK');
+}
+
+function dbsize({ store }) {
+  return Int(store.size());
+}
+
+function keys({ args, store }) {
+  const pattern = args[1];
+  return Arr(store.keys().filter((key) => globMatch(pattern, key)).map((key) => Bulk(key)));
+}
+
+function randomkey({ store }) {
+  const all = store.keys();
+  if (all.length === 0) return NullV('bulk');
+  return Bulk(all[Math.floor(Math.random() * all.length)]);
+}
+
+function cloneValue(kind, value) {
+  switch (kind) {
+    case 'list': return [...value];
+    case 'hash':
+    case 'set':
+    case 'zset': return new Map(value);
+    default: return value;
+  }
+}
+
+function move({ args, store, server, client }) {
+  const targetDb = checkDbIndex(args[2]);
+  if (targetDb === client.db) throw new CommandError('ERR source and destination objects are the same');
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  const target = server.stores[targetDb];
+  if (target.get(key)) return Int(0);
+  target.put(key, { kind: entry.kind, value: entry.value, expiresAt: entry.expiresAt });
+  store.del(key);
+  return Int(1);
+}
+
+function copy({ args, store, server, client }) {
+  const source = args[1];
+  const dest = args[2];
+  let targetDb = client.db;
+  let replace = false;
+  let i = 3;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'DB') {
+      if (i + 1 >= args.length) throw new CommandError(SYNTAX);
+      targetDb = checkDbIndex(args[i + 1]);
+      i += 2;
+    } else if (opt === 'REPLACE') {
+      replace = true;
+      i += 1;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+  if (targetDb === client.db && source === dest) {
+    throw new CommandError('ERR source and destination objects are the same');
+  }
+  const entry = store.get(source);
+  if (!entry) return Int(0);
+  const target = server.stores[targetDb];
+  if (target.get(dest) && !replace) return Int(0);
+  target.put(dest, {
+    kind: entry.kind,
+    value: cloneValue(entry.kind, entry.value),
+    expiresAt: entry.expiresAt,
+  });
+  return Int(1);
+}
+
+function reset({ client, server }) {
+  client.multi = null;
+  client.watched.clear();
+  for (const ch of [...client.channels]) server.unsubscribe(client, ch);
+  for (const pattern of [...client.patterns]) server.punsubscribe(client, pattern);
+  client.protocol = 2;
+  client.db = 0;
+  client.name = null;
+  return Simple('RESET');
 }
 
 function command({ args, protocol }) {
@@ -1154,6 +1285,13 @@ export const table = {
   client: { arity: -2, fn: clientCmd },
   select: { arity: 2, fn: select },
   flushall: { arity: -1, fn: flushall },
+  flushdb: { arity: -1, fn: flushdb },
+  dbsize: { arity: 1, fn: dbsize },
+  keys: { arity: 2, fn: keys },
+  randomkey: { arity: 1, fn: randomkey },
+  move: { arity: 3, fn: move },
+  copy: { arity: -3, fn: copy },
+  reset: { arity: 1, fn: reset },
   command: { arity: -1, fn: command },
   info: { arity: -1, fn: info },
 };

@@ -4243,6 +4243,1261 @@
           ]
         }
       ]
+    },
+    {
+      "name": "multidb-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "15"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "16"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1.5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TYPE",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "b",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "c",
+            "3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHDB"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHDB",
+            "ASYNC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHDB",
+            "SYNC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHDB",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHDB",
+            "ASYNC",
+            "extra"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL",
+            "ASYNC",
+            "extra"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "m",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "m"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "m"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keys-move-copy-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RANDOMKEY"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k1",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RANDOMKEY"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h1",
+            "f",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "k1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "h*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "k?"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "k[0-9]"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "KEYS",
+            "*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RANDOMKEY"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "b",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "a",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "a",
+            "16"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "a",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "a",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "a",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "b",
+            "9"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "b",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "ttl",
+            "v",
+            "EX",
+            "100"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "ttl",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "ttl"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MOVE",
+            "missing",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "src",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "dst"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst",
+            "REPLACE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "src"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "src",
+            "REPLACE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "missing",
+            "dst2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dstdb",
+            "DB",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dstdb",
+            "DB",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dstdb",
+            "DB",
+            "1",
+            "REPLACE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dstdb",
+            "DB",
+            "16"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dstdb",
+            "DB",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst",
+            "REPLACE",
+            "extra"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "ttl2",
+            "v",
+            "EX",
+            "100"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "ttl2",
+            "tcopy"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "tcopy"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "1",
+            "g",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "h",
+            "hcopy"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGETALL",
+            "hcopy"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "99"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGET",
+            "hcopy",
+            "f"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "c0",
+            "DB",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "c0",
+            "DB",
+            "0",
+            "REPLACE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst2",
+            "DB",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "COPY",
+            "src",
+            "dst2",
+            "DB",
+            "15"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "dstdb"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "dstdb"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conn-state-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETNAME",
+            "myconn"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETNAME",
+            "my conn"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETNAME",
+            ""
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETNAME",
+            "ok-1_a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "ID",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETINFO",
+            "LIB-NAME",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETINFO",
+            "LIB-NAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "greet",
+            "hi"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "x",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RESET"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DBSIZE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "greet"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conn-state-resp3",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETNAME",
+            "zz"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RESET"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "GETNAME"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reset-resp2",
+      "connections": 2,
+      "steps": [
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SUBSCRIBE",
+            "ch"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RESET"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "y"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SUBSCRIBE",
+            "ch2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNSUBSCRIBE",
+            "ch2"
+          ]
+        }
+      ]
     }
   ]
 }

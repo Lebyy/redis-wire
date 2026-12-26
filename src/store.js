@@ -52,6 +52,7 @@ export class Store {
   }
 
   clear() {
+    // Redis only signals watched keys that exist at flush time.
     for (const key of this.data.keys()) this.touch(key);
     const n = this.data.size;
     this.data.clear();

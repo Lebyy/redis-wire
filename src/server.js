@@ -36,7 +36,9 @@ function unknownCommand(args) {
 }
 
 export function createServer(options = {}) {
-  const store = new Store({ now: options.now ?? Date.now });
+  const now = options.now ?? Date.now;
+  const stores = Array.from({ length: 16 }, () => new Store({ now }));
+  const store = stores[0];
   const clients = new Set();
   const channels = new Map();
   const patterns = new Map();
@@ -44,7 +46,7 @@ export function createServer(options = {}) {
   let nextClientId = 1;
 
   const server = net.createServer((socket) => attach(socket));
-  const api = { store, port: null, host: '127.0.0.1', connections: 0 };
+  const api = { store, stores, port: null, host: '127.0.0.1', connections: 0 };
 
   /* ------------------------------------------------------------ pub/sub */
 
@@ -84,10 +86,13 @@ export function createServer(options = {}) {
     return totalSubs(client);
   };
 
-  api.expireTick = (overrides = {}) => store.expireTick({
-    sample: options.activeExpiry?.sample ?? 20,
-    ...overrides,
-  });
+  api.expireTick = (overrides = {}) => {
+    let removed = 0;
+    for (const dbStore of stores) {
+      removed += dbStore.expireTick({ sample: options.activeExpiry?.sample ?? 20, ...overrides });
+    }
+    return removed;
+  };
 
   api.publish = (channel, message) => {
     let delivered = 0;
@@ -177,7 +182,7 @@ export function createServer(options = {}) {
     if (found.error) return Err(found.error);
     try {
       const result = await found.cmd.fn({
-        args, client, server: api, protocol: client.protocol, store, execute,
+        args, client, server: api, protocol: client.protocol, store: stores[client.db], execute,
       });
       if (/^(l|r)push$/.test(found.name)) serveWaiters(args[1]);
       return result;
@@ -223,6 +228,8 @@ export function createServer(options = {}) {
       id: nextClientId++,
       socket,
       protocol: 2,
+      db: 0,
+      name: null,
       channels: new Set(),
       patterns: new Set(),
       multi: null,

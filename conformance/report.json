@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T15:04:05.750Z",
+  "generatedAt": "2026-12-26T15:14:37.510Z",
   "target": "live redis",
   "results": [
     {
@@ -177,12 +177,52 @@
       "pass": true,
       "failures": [],
       "failureCount": 0
+    },
+    {
+      "name": "multidb-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 42,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "keys-move-copy-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 74,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "conn-state-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 30,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "conn-state-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 12,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "reset-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 8,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
     }
   ],
   "totals": {
-    "sessions": 22,
-    "passed": 22,
+    "sessions": 27,
+    "passed": 27,
     "failed": 0,
-    "steps": 506
+    "steps": 672
   }
 }
