@@ -9215,6 +9215,1520 @@
           ]
         }
       ]
+    },
+    {
+      "name": "zrangebyscore-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c",
+            "4",
+            "d",
+            "5",
+            "e"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "2",
+            "4"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "(2",
+            "4"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "2",
+            "4",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "LIMIT",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "LIMIT",
+            "1",
+            "2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "WITHSCORES",
+            "LIMIT",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "LIMIT",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "LIMIT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "LIMIT",
+            "abc",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "-inf",
+            "+inf",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "bad",
+            "4"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "4",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "missing",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "str",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "4",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "4",
+            "2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "+inf",
+            "-inf",
+            "LIMIT",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "2",
+            "4"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "bad",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zrangebylex-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "lx",
+            "0",
+            "a",
+            "0",
+            "b",
+            "0",
+            "c",
+            "0",
+            "d"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "[b",
+            "[c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "(b",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "-",
+            "+",
+            "LIMIT",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "-",
+            "+",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "bad",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "-",
+            "+",
+            "LIMIT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "-",
+            "+",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "missing",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "lx",
+            "-"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYLEX",
+            "str",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYLEX",
+            "lx",
+            "[d",
+            "[a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYLEX",
+            "lx",
+            "+",
+            "-"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYLEX",
+            "lx",
+            "+",
+            "-",
+            "LIMIT",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYLEX",
+            "lx",
+            "bad",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYLEX",
+            "lx",
+            "+",
+            "-",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "lx",
+            "0",
+            "a",
+            "0",
+            "b",
+            "0",
+            "c",
+            "0",
+            "d",
+            "0",
+            "e"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "lx",
+            "[b",
+            "[d"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "lx",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "lx",
+            "-",
+            "(c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "lx",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "lx",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "lx"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "missing",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "lx",
+            "bad",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "lx",
+            "-"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYLEX",
+            "str",
+            "-",
+            "+"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zrangestore-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c",
+            "4",
+            "d",
+            "5",
+            "e"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "2",
+            "4",
+            "BYSCORE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "5",
+            "2",
+            "BYSCORE",
+            "REV",
+            "LIMIT",
+            "0",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "-1",
+            "REV"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "5",
+            "10"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "dst"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "missing",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "lx",
+            "0",
+            "a",
+            "0",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "lx",
+            "[a",
+            "[b",
+            "BYLEX"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "lx",
+            "[b",
+            "[a",
+            "BYLEX",
+            "REV"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "2",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "2",
+            "LIMIT",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "2",
+            "BYSCORE",
+            "BYLEX"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "bad",
+            "2",
+            "BYSCORE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "str",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "dst2",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst2",
+            "r",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst2",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zdiff-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z1",
+            "1",
+            "a",
+            "2",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z2",
+            "3",
+            "b",
+            "4",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z3",
+            "1",
+            "a",
+            "9",
+            "d"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "z2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "3",
+            "z1",
+            "z2",
+            "z3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "1",
+            "z1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "1",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "missing",
+            "z1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "z2",
+            "EXTRA"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "0",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "abc",
+            "z1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "3",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "s1",
+            "5",
+            "6"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "s1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "s1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "1",
+            "str"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "2",
+            "z1",
+            "z3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "out"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "2",
+            "z1",
+            "z3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "z1",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "z1",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "abc",
+            "z1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "1",
+            "missingkey"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "out"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFFSTORE",
+            "out",
+            "1",
+            "str"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "z1",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z1",
+            "1",
+            "a",
+            "2",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "LIMIT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "LIMIT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "LIMIT",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "LIMIT",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "LIMIT"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "LIMIT",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2",
+            "EXTRA"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "0",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "abc",
+            "z1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "3",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "s1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "1",
+            "str"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zsets-gaps-resp3",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z1",
+            "1",
+            "a",
+            "2",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z2",
+            "3",
+            "b",
+            "4",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "r",
+            "1",
+            "2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREVRANGEBYSCORE",
+            "r",
+            "2",
+            "1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "z2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERCARD",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGESTORE",
+            "dst",
+            "r",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "dst",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGEBYSCORE",
+            "missing",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZDIFF",
+            "2",
+            "z1",
+            "missing"
+          ]
+        }
+      ]
     }
   ]
 }

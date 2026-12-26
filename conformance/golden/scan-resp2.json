@@ -1,7 +1,7 @@
 {
   "name": "scan-resp2",
-  "captured_at": "2026-12-26T15:43:27.091Z",
-  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T15:43:26.695Z)",
+  "captured_at": "2026-12-26T16:01:18.129Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T16:01:17.780Z)",
   "steps": [
     "+OK\r\n",
     "+OK\r\n",

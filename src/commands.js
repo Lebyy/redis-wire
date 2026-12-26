@@ -1250,6 +1250,274 @@ function zrange({ args, store, protocol }) {
   return Arr(selected.flatMap(([member, score]) => [Bulk(member), Bulk(formatScore(score))]));
 }
 
+function applyLimit(selected, limit) {
+  if (!limit) return selected;
+  const offset = Math.max(0, limit.offset);
+  return limit.count < 0 ? selected.slice(offset) : selected.slice(offset, offset + limit.count);
+}
+
+function formatSelected(selected, withScores, protocol) {
+  if (!withScores) return Arr(selected.map(([member]) => Bulk(member)));
+  if (protocol >= 3) return Arr(selected.map(([member, score]) => Arr([Bulk(member), DoubleV(score)])));
+  return Arr(selected.flatMap(([member, score]) => [Bulk(member), Bulk(formatScore(score))]));
+}
+
+function zsetOrSetMap(store, key) {
+  const entry = store.get(key);
+  if (!entry) return new Map();
+  if (entry.kind === 'zset') return entry.value;
+  if (entry.kind === 'set') {
+    const map = new Map();
+    for (const member of entry.value.keys()) map.set(member, 1);
+    return map;
+  }
+  throw new CommandError(WRONGTYPE);
+}
+
+function parseRangeAliasOptions(args, start, { allowWithScores = true } = {}) {
+  let withScores = false;
+  let limit = null;
+  let i = start;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'LIMIT') {
+      if (i + 2 >= args.length) throw new CommandError(SYNTAX);
+      const offset = parseInt64(args[i + 1]);
+      const count = parseInt64(args[i + 2]);
+      if (offset === null || count === null) throw new CommandError(NOT_INT);
+      limit = { offset: Number(offset), count: Number(count) };
+      i += 3;
+    } else if (opt === 'WITHSCORES') {
+      if (!allowWithScores) {
+        throw new CommandError('ERR syntax error, WITHSCORES not supported in combination with BYLEX');
+      }
+      withScores = true;
+      i += 1;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+  return { withScores, limit };
+}
+
+function zrangeByScoreImpl(ctx, rev) {
+  const { args, store, protocol } = ctx;
+  const { withScores, limit } = parseRangeAliasOptions(args, 4);
+  const min = parseScoreBound(rev ? args[3] : args[2]);
+  const max = parseScoreBound(rev ? args[2] : args[3]);
+  if (min === null || max === null) throw new CommandError('ERR min or max is not a float');
+  const entry = store.get(args[1]);
+  if (!entry) return Arr([]);
+  const map = expectZset(entry);
+  let selected = sortedEntries(map).filter(([, score]) => {
+    const low = min.exclusive ? score > min.value : score >= min.value;
+    const high = max.exclusive ? score < max.value : score <= max.value;
+    return low && high;
+  });
+  if (rev) selected = [...selected].reverse();
+  selected = applyLimit(selected, limit);
+  return formatSelected(selected, withScores, protocol);
+}
+
+function zrangebyscore(ctx) { return zrangeByScoreImpl(ctx, false); }
+function zrevrangebyscore(ctx) { return zrangeByScoreImpl(ctx, true); }
+
+function zrangeByLexImpl(ctx, rev) {
+  const { args, store } = ctx;
+  const { limit } = parseRangeAliasOptions(args, 4, { allowWithScores: false });
+  const min = parseLexBound(rev ? args[3] : args[2]);
+  const max = parseLexBound(rev ? args[2] : args[3]);
+  if (min === null || max === null) throw new CommandError('ERR min or max not valid string range item');
+  const entry = store.get(args[1]);
+  if (!entry) return Arr([]);
+  const map = expectZset(entry);
+  let selected = sortedEntries(map).filter(([member]) => lexMinOk(member, min) && lexMaxOk(member, max));
+  if (rev) selected = [...selected].reverse();
+  selected = applyLimit(selected, limit);
+  return Arr(selected.map(([member]) => Bulk(member)));
+}
+
+function zrangebylex(ctx) { return zrangeByLexImpl(ctx, false); }
+function zrevrangebylex(ctx) { return zrangeByLexImpl(ctx, true); }
+
+function zremrangebylex({ args, store }) {
+  const min = parseLexBound(args[2]);
+  const max = parseLexBound(args[3]);
+  if (min === null || max === null) throw new CommandError('ERR min or max not valid string range item');
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  const map = expectZset(entry);
+  const victims = [];
+  for (const member of map.keys()) {
+    if (lexMinOk(member, min) && lexMaxOk(member, max)) victims.push(member);
+  }
+  for (const member of victims) map.delete(member);
+  if (victims.length > 0) {
+    if (map.size === 0) store.del(key);
+    else store.touch(key);
+  }
+  return Int(victims.length);
+}
+
+function zrangestore({ args, store }) {
+  const dest = args[1];
+  const src = args[2];
+  let byScore = false;
+  let byLex = false;
+  let rev = false;
+  let limit = null;
+  let i = 5;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'BYSCORE') {
+      byScore = true;
+      i += 1;
+    } else if (opt === 'BYLEX') {
+      byLex = true;
+      i += 1;
+    } else if (opt === 'REV') {
+      rev = true;
+      i += 1;
+    } else if (opt === 'LIMIT') {
+      if (i + 2 >= args.length) throw new CommandError(SYNTAX);
+      const offset = parseInt64(args[i + 1]);
+      const count = parseInt64(args[i + 2]);
+      if (offset === null || count === null) throw new CommandError(NOT_INT);
+      limit = { offset: Number(offset), count: Number(count) };
+      i += 3;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+  if (byScore && byLex) throw new CommandError(SYNTAX);
+  if (limit && !byScore && !byLex) {
+    throw new CommandError('ERR syntax error, LIMIT is only supported in combination with either BYSCORE or BYLEX');
+  }
+
+  let start = 0n;
+  let stop = 0n;
+  let scoreMin = null;
+  let scoreMax = null;
+  let lexMin = null;
+  let lexMax = null;
+  if (byScore) {
+    scoreMin = parseScoreBound(rev ? args[4] : args[3]);
+    scoreMax = parseScoreBound(rev ? args[3] : args[4]);
+    if (scoreMin === null || scoreMax === null) throw new CommandError('ERR min or max is not a float');
+  } else if (byLex) {
+    lexMin = parseLexBound(rev ? args[4] : args[3]);
+    lexMax = parseLexBound(rev ? args[3] : args[4]);
+    if (lexMin === null || lexMax === null) throw new CommandError('ERR min or max not valid string range item');
+  } else {
+    start = parseInt64(args[3]);
+    stop = parseInt64(args[4]);
+    if (start === null || stop === null) throw new CommandError(NOT_INT);
+  }
+
+  const entry = store.get(src);
+  if (!entry) {
+    store.del(dest);
+    return Int(0);
+  }
+  const map = expectZset(entry);
+  let entries = sortedEntries(map);
+  let selected;
+  if (byScore) {
+    selected = entries.filter(([, score]) => {
+      const low = scoreMin.exclusive ? score > scoreMin.value : score >= scoreMin.value;
+      const high = scoreMax.exclusive ? score < scoreMax.value : score <= scoreMax.value;
+      return low && high;
+    });
+    if (rev) selected = [...selected].reverse();
+  } else if (byLex) {
+    selected = entries.filter(([member]) => lexMinOk(member, lexMin) && lexMaxOk(member, lexMax));
+    if (rev) selected = [...selected].reverse();
+  } else {
+    entries = rev ? [...entries].reverse() : entries;
+    const len = entries.length;
+    let s = start < 0n ? len + Number(start) : Number(start);
+    let e = stop < 0n ? len + Number(stop) : Number(stop);
+    if (s < 0) s = 0;
+    if (e >= len) e = len - 1;
+    selected = s > e || s >= len ? [] : entries.slice(s, e + 1);
+  }
+  selected = applyLimit(selected, limit);
+  if (selected.length === 0) {
+    store.del(dest);
+    return Int(0);
+  }
+  store.put(dest, { kind: 'zset', value: new Map(selected), expiresAt: null });
+  return Int(selected.length);
+}
+
+function zdiff(ctx) {
+  const { args, store, protocol } = ctx;
+  const numkeys = parseInt64(args[1]);
+  if (numkeys === null) throw new CommandError(NOT_INT);
+  if (numkeys < 1n) throw new CommandError("ERR at least 1 input key is needed for 'zdiff' command");
+  if (BigInt(args.length - 2) < numkeys) throw new CommandError(SYNTAX);
+  const n = Number(numkeys);
+  const keys = args.slice(2, 2 + n);
+  const rest = args.slice(2 + n);
+  let withScores = false;
+  if (rest.length > 0) {
+    if (rest.length === 1 && rest[0].toUpperCase() === 'WITHSCORES') withScores = true;
+    else throw new CommandError(SYNTAX);
+  }
+  const maps = keys.map((key) => zsetOrSetMap(store, key));
+  const others = maps.slice(1);
+  const selected = sortedEntries(maps[0]).filter(([member]) => !others.some((map) => map.has(member)));
+  return formatSelected(selected, withScores, protocol);
+}
+
+function zdiffstore({ args, store }) {
+  const dest = args[1];
+  const numkeys = parseInt64(args[2]);
+  if (numkeys === null) throw new CommandError(NOT_INT);
+  if (numkeys < 1n) throw new CommandError("ERR at least 1 input key is needed for 'zdiffstore' command");
+  if (BigInt(args.length - 3) < numkeys) throw new CommandError(SYNTAX);
+  const n = Number(numkeys);
+  if (args.length - 3 !== n) throw new CommandError(SYNTAX);
+  const keys = args.slice(3, 3 + n);
+  const maps = keys.map((key) => zsetOrSetMap(store, key));
+  const others = maps.slice(1);
+  const selected = sortedEntries(maps[0]).filter(([member]) => !others.some((map) => map.has(member)));
+  if (selected.length === 0) {
+    store.del(dest);
+    return Int(0);
+  }
+  store.put(dest, { kind: 'zset', value: new Map(selected), expiresAt: null });
+  return Int(selected.length);
+}
+
+function zintercard({ args, store }) {
+  const numkeys = parseInt64(args[1]);
+  if (numkeys === null) throw new CommandError(NOT_INT);
+  if (numkeys < 1n) throw new CommandError("ERR at least 1 input key is needed for 'zintercard' command");
+  if (BigInt(args.length - 2) < numkeys) throw new CommandError(SYNTAX);
+  const n = Number(numkeys);
+  const keys = args.slice(2, 2 + n);
+  const rest = args.slice(2 + n);
+  let limit = 0n;
+  if (rest.length > 0) {
+    if (rest.length !== 2 || rest[0].toUpperCase() !== 'LIMIT') throw new CommandError(SYNTAX);
+    const parsed = parseInt64(rest[1]);
+    if (parsed === null || parsed < 0n) throw new CommandError("ERR LIMIT can't be negative");
+    limit = parsed;
+  }
+  const maps = keys.map((key) => zsetOrSetMap(store, key));
+  const smallest = maps.reduce((a, b) => (b.size < a.size ? b : a));
+  let count = 0;
+  for (const member of smallest.keys()) {
+    if (maps.every((map) => map.has(member))) {
+      count += 1;
+      if (limit > 0n && BigInt(count) >= limit) break;
+    }
+  }
+  return Int(count);
+}
+
 function zscan({ args, store }) {
   const cursor = parseCursor(args[2]);
   const { pattern, count } = parseCursorOptions(args, 3);
@@ -1939,6 +2207,15 @@ export const table = {
   zrem: { arity: -3, fn: zrem },
   zincrby: { arity: 4, fn: zincrby },
   zscan: { arity: -3, fn: zscan },
+  zrangebyscore: { arity: -4, fn: zrangebyscore },
+  zrevrangebyscore: { arity: -4, fn: zrevrangebyscore },
+  zrangebylex: { arity: -4, fn: zrangebylex },
+  zrevrangebylex: { arity: -4, fn: zrevrangebylex },
+  zremrangebylex: { arity: 4, fn: zremrangebylex },
+  zrangestore: { arity: -5, fn: zrangestore },
+  zdiff: { arity: -3, fn: zdiff },
+  zdiffstore: { arity: -4, fn: zdiffstore },
+  zintercard: { arity: -3, fn: zintercard },
   zpopmin: { arity: -2, fn: zpopmin },
   zpopmax: { arity: -2, fn: zpopmax },
   zrandmember: { arity: -2, fn: zrandmember },

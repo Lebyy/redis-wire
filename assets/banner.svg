@@ -74,5 +74,5 @@
   </g>
 
   <!-- footer proof line -->
-  <text x="72" y="332" class="rw-mono" font-size="15" fill="#7c8ba1">✓ 39/39 conformance sessions · 1,107 steps byte-diffed against redis-server 8.12.2</text>
+  <text x="72" y="332" class="rw-mono" font-size="15" fill="#7c8ba1">✓ 44/44 conformance sessions · 1,262 steps byte-diffed against redis-server 8.12.2</text>
 </svg>
