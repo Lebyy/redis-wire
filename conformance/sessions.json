@@ -5,202 +5,1908 @@
       "name": "strings-resp2",
       "connections": 1,
       "steps": [
-        { "conn": 0, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["PING"] },
-        { "conn": 0, "cmd": ["PING", "hello"] },
-        { "conn": 0, "cmd": ["ECHO", "hi"] },
-        { "conn": 0, "cmd": ["GET", "missing"] },
-        { "conn": 0, "cmd": ["SET", "k", "v"] },
-        { "conn": 0, "cmd": ["GET", "k"] },
-        { "conn": 0, "cmd": ["TYPE", "k"] },
-        { "conn": 0, "cmd": ["TYPE", "missing"] },
-        { "conn": 0, "cmd": ["EXISTS", "k"] },
-        { "conn": 0, "cmd": ["APPEND", "k", "xy"] },
-        { "conn": 0, "cmd": ["GET", "k"] },
-        { "conn": 0, "cmd": ["STRLEN", "k"] },
-        { "conn": 0, "cmd": ["SET", "n", "10"] },
-        { "conn": 0, "cmd": ["INCR", "n"] },
-        { "conn": 0, "cmd": ["INCRBY", "n", "5"] },
-        { "conn": 0, "cmd": ["DECR", "n"] },
-        { "conn": 0, "cmd": ["GET", "n"] },
-        { "conn": 0, "cmd": ["SET", "n", "abc"] },
-        { "conn": 0, "cmd": ["INCR", "n"] },
-        { "conn": 0, "cmd": ["SET", "max", "9223372036854775807"] },
-        { "conn": 0, "cmd": ["INCR", "max"] },
-        { "conn": 0, "cmd": ["GET", "max"] },
-        { "conn": 0, "cmd": ["MSET", "a", "1", "b", "2"] },
-        { "conn": 0, "cmd": ["MGET", "a", "b", "nope"] },
-        { "conn": 0, "cmd": ["SETNX", "a", "x"] },
-        { "conn": 0, "cmd": ["SETNX", "c", "y"] },
-        { "conn": 0, "cmd": ["DEL", "a", "b"] },
-        { "conn": 0, "cmd": ["EXISTS", "a"] },
-        { "conn": 0, "cmd": ["EXPIRE", "c", "100"] },
-        { "conn": 0, "cmd": ["TTL", "c"] },
-        { "conn": 0, "cmd": ["PTTL", "nope"] },
-        { "conn": 0, "cmd": ["TTL", "nope"] },
-        { "conn": 0, "cmd": ["SET", "e", "v", "EX", "100"] },
-        { "conn": 0, "cmd": ["TTL", "e"] },
-        { "conn": 0, "cmd": ["EXPIRE", "e", "-1"] },
-        { "conn": 0, "cmd": ["EXISTS", "e"] },
-        { "conn": 0, "cmd": ["SET", "k", "v", "NX"] },
-        { "conn": 0, "cmd": ["SET", "k", "v", "XX"] },
-        { "conn": 0, "cmd": ["GET", "k"] },
-        { "conn": 0, "cmd": ["SET", "k", "v", "EX", "0"] },
-        { "conn": 0, "cmd": ["SET", "k", "v", "EX", "10", "PX", "10"] },
-        { "conn": 0, "cmd": ["SET", "k", "v", "BOGUS", "1"] },
-        { "conn": 0, "cmd": ["GET"] },
-        { "conn": 0, "cmd": ["GET", "a", "b"] },
-        { "conn": 0, "cmd": ["FOO"] },
-        { "conn": 0, "cmd": ["FOO", "a", "b"] },
-        { "conn": 0, "cmd": ["INCR"] },
-        { "conn": 0, "cmd": ["SELECT", "0"] },
-        { "conn": 0, "cmd": ["CLIENT", "SETINFO", "LIB-NAME", "probe"] }
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING",
+            "hello"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ECHO",
+            "hi"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TYPE",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TYPE",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "APPEND",
+            "k",
+            "xy"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "STRLEN",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "n",
+            "10"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "n"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBY",
+            "n",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DECR",
+            "n"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "n"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "n",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "n"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "max",
+            "9223372036854775807"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "max"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "max"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MSET",
+            "a",
+            "1",
+            "b",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MGET",
+            "a",
+            "b",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SETNX",
+            "a",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SETNX",
+            "c",
+            "y"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DEL",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXPIRE",
+            "c",
+            "100"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PTTL",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "e",
+            "v",
+            "EX",
+            "100"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "e"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXPIRE",
+            "e",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "e"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v",
+            "NX"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v",
+            "XX"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v",
+            "EX",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v",
+            "EX",
+            "10",
+            "PX",
+            "10"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v",
+            "BOGUS",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FOO"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "FOO",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "CLIENT",
+            "SETINFO",
+            "LIB-NAME",
+            "probe"
+          ]
+        }
       ]
     },
     {
       "name": "hashes-resp2",
       "connections": 1,
       "steps": [
-        { "conn": 0, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["HSET", "h", "f", "1", "g", "2"] },
-        { "conn": 0, "cmd": ["HSET", "h", "f", "9"] },
-        { "conn": 0, "cmd": ["HGET", "h", "f"] },
-        { "conn": 0, "cmd": ["HGET", "h", "nope"] },
-        { "conn": 0, "cmd": ["HGETALL", "h"] },
-        { "conn": 0, "cmd": ["HKEYS", "h"] },
-        { "conn": 0, "cmd": ["HDEL", "h", "g"] },
-        { "conn": 0, "cmd": ["HDEL", "h", "g"] },
-        { "conn": 0, "cmd": ["HGETALL", "h"] },
-        { "conn": 0, "cmd": ["HINCRBY", "h", "f", "3"] },
-        { "conn": 0, "cmd": ["HSET", "h", "bad", "x"] },
-        { "conn": 0, "cmd": ["HINCRBY", "h", "bad", "1"] },
-        { "conn": 0, "cmd": ["HSET", "h"] },
-        { "conn": 0, "cmd": ["HSET", "h", "f", "1", "g"] },
-        { "conn": 0, "cmd": ["HGETALL", "h"] },
-        { "conn": 0, "cmd": ["HGETALL", "missing"] }
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "1",
+            "g",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "9"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGET",
+            "h",
+            "f"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGET",
+            "h",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGETALL",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HKEYS",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HDEL",
+            "h",
+            "g"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HDEL",
+            "h",
+            "g"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGETALL",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HINCRBY",
+            "h",
+            "f",
+            "3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "bad",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HINCRBY",
+            "h",
+            "bad",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "1",
+            "g"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGETALL",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGETALL",
+            "missing"
+          ]
+        }
       ]
     },
     {
       "name": "lists-resp2",
       "connections": 1,
       "steps": [
-        { "conn": 0, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["RPUSH", "l", "a", "b", "c"] },
-        { "conn": 0, "cmd": ["LRANGE", "l", "0", "-1"] },
-        { "conn": 0, "cmd": ["LLEN", "l"] },
-        { "conn": 0, "cmd": ["LPOP", "l"] },
-        { "conn": 0, "cmd": ["RPOP", "l"] },
-        { "conn": 0, "cmd": ["LRANGE", "l", "0", "-1"] },
-        { "conn": 0, "cmd": ["LPOP", "l"] },
-        { "conn": 0, "cmd": ["LPOP", "l"] },
-        { "conn": 0, "cmd": ["LLEN", "l"] },
-        { "conn": 0, "cmd": ["LPOP", "l"] },
-        { "conn": 0, "cmd": ["LPUSH", "l2", "a", "b"] },
-        { "conn": 0, "cmd": ["LRANGE", "l2", "0", "-1"] },
-        { "conn": 0, "cmd": ["BLPOP", "nolist", "0.05"] },
-        { "conn": 0, "cmd": ["RPUSH", "l3", "x"] },
-        { "conn": 0, "cmd": ["BLPOP", "l3", "0.05"] },
-        { "conn": 0, "cmd": ["LLEN", "l3"] },
-        { "conn": 0, "cmd": ["LRANGE", "l3", "a", "b"] },
-        { "conn": 0, "cmd": ["SET", "str", "v"] },
-        { "conn": 0, "cmd": ["BLPOP", "str", "0.05"] },
-        { "conn": 0, "cmd": ["LPOP", "str"] },
-        { "conn": 0, "cmd": ["RPUSH", "l4", "a", "b"] },
-        { "conn": 0, "cmd": ["LRANGE", "l4", "-1", "-1"] }
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RPUSH",
+            "l",
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LRANGE",
+            "l",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LLEN",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RPOP",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LRANGE",
+            "l",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LLEN",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "l"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPUSH",
+            "l2",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LRANGE",
+            "l2",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "nolist",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RPUSH",
+            "l3",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "l3",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LLEN",
+            "l3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LRANGE",
+            "l3",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "str",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "str"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RPUSH",
+            "l4",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LRANGE",
+            "l4",
+            "-1",
+            "-1"
+          ]
+        }
       ]
     },
     {
       "name": "sets-resp2",
       "connections": 1,
       "steps": [
-        { "conn": 0, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["SADD", "s", "3", "1", "2"] },
-        { "conn": 0, "cmd": ["SMEMBERS", "s"] },
-        { "conn": 0, "cmd": ["SISMEMBER", "s", "2"] },
-        { "conn": 0, "cmd": ["SISMEMBER", "s", "9"] },
-        { "conn": 0, "cmd": ["SCARD", "s"] },
-        { "conn": 0, "cmd": ["SREM", "s", "1"] },
-        { "conn": 0, "cmd": ["SREM", "s", "99"] },
-        { "conn": 0, "cmd": ["SMEMBERS", "s"] },
-        { "conn": 0, "cmd": ["SADD", "s", "1", "1"] },
-        { "conn": 0, "cmd": ["SCARD", "s"] },
-        { "conn": 0, "cmd": ["SET", "str", "v"] },
-        { "conn": 0, "cmd": ["SADD", "str", "1"] },
-        { "conn": 0, "cmd": ["SMEMBERS", "missing"] }
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "s",
+            "3",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SMEMBERS",
+            "s"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SISMEMBER",
+            "s",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SISMEMBER",
+            "s",
+            "9"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCARD",
+            "s"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SREM",
+            "s",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SREM",
+            "s",
+            "99"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SMEMBERS",
+            "s"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "s",
+            "1",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCARD",
+            "s"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "str",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SMEMBERS",
+            "missing"
+          ]
+        }
       ]
     },
     {
       "name": "resp3-types",
       "connections": 1,
       "steps": [
-        { "conn": 0, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["HELLO", "3"], "normalize": "hello" },
-        { "conn": 0, "cmd": ["PING"] },
-        { "conn": 0, "cmd": ["GET", "nope"] },
-        { "conn": 0, "cmd": ["SET", "k", "v"] },
-        { "conn": 0, "cmd": ["GET", "k"] },
-        { "conn": 0, "cmd": ["SET", "n", "10"] },
-        { "conn": 0, "cmd": ["INCR", "n"] },
-        { "conn": 0, "cmd": ["HSET", "h", "f", "1", "g", "2"] },
-        { "conn": 0, "cmd": ["HGETALL", "h"] },
-        { "conn": 0, "cmd": ["SADD", "s", "3", "1", "2"] },
-        { "conn": 0, "cmd": ["SMEMBERS", "s"] },
-        { "conn": 0, "cmd": ["SISMEMBER", "s", "2"] },
-        { "conn": 0, "cmd": ["TYPE", "k"] },
-        { "conn": 0, "cmd": ["TTL", "k"] },
-        { "conn": 0, "cmd": ["EXISTS", "k"] },
-        { "conn": 0, "cmd": ["BLPOP", "nolist", "0.05"] },
-        { "conn": 0, "cmd": ["LPOP", "missing"] },
-        { "conn": 0, "cmd": ["RPUSH", "l", "a"] },
-        { "conn": 0, "cmd": ["BLPOP", "l", "0.05"] },
-        { "conn": 0, "cmd": ["LRANGE", "l", "0", "-1"] },
-        { "conn": 0, "cmd": ["HKEYS", "h"] },
-        { "conn": 0, "cmd": ["MGET", "k", "nope"] },
-        { "conn": 0, "cmd": ["HSET", "h", "f"] }
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "n",
+            "10"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "n"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "1",
+            "g",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HGETALL",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "s",
+            "3",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SMEMBERS",
+            "s"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SISMEMBER",
+            "s",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TYPE",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "TTL",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "k"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "nolist",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "RPUSH",
+            "l",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "l",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LRANGE",
+            "l",
+            "0",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HKEYS",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MGET",
+            "k",
+            "nope"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f"
+          ]
+        }
       ]
     },
     {
       "name": "pubsub-resp2",
       "connections": 2,
       "steps": [
-        { "conn": 1, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["SUBSCRIBE", "ch"] },
-        { "conn": 1, "cmd": ["PUBLISH", "ch", "hello"] },
-        { "conn": 0, "read": true },
-        { "conn": 1, "cmd": ["PUBLISH", "ch", "again"] },
-        { "conn": 0, "read": true },
-        { "conn": 0, "cmd": ["UNSUBSCRIBE", "ch"] },
-        { "conn": 1, "cmd": ["PUBLISH", "ch", "nobody"] },
-        { "conn": 0, "cmd": ["PING"] }
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SUBSCRIBE",
+            "ch"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "hello"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "again"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNSUBSCRIBE",
+            "ch"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "nobody"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        }
       ]
     },
     {
       "name": "pubsub-resp3",
       "connections": 1,
       "steps": [
-        { "conn": 0, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["HELLO", "3"], "normalize": "hello" },
-        { "conn": 0, "cmd": ["SUBSCRIBE", "ch"] },
-        { "conn": 0, "cmd": ["PUBLISH", "ch", "hey"] },
-        { "conn": 0, "read": true },
-        { "conn": 0, "cmd": ["UNSUBSCRIBE", "ch"] },
-        { "conn": 0, "cmd": ["PUBLISH", "ch", "nobody"] },
-        { "conn": 0, "cmd": ["PING"] }
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SUBSCRIBE",
+            "ch"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "hey"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNSUBSCRIBE",
+            "ch"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUBLISH",
+            "ch",
+            "nobody"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        }
       ]
     },
     {
       "name": "blocking-resp2",
       "connections": 2,
       "steps": [
-        { "conn": 1, "cmd": ["FLUSHALL"] },
-        { "conn": 0, "cmd": ["BLPOP", "blk", "1"], "noWait": true },
-        { "conn": 1, "cmd": ["RPUSH", "blk", "a"] },
-        { "conn": 0, "read": true },
-        { "conn": 1, "cmd": ["RPUSH", "blk2", "x", "y"] },
-        { "conn": 0, "cmd": ["BLPOP", "blk2", "0.05"] },
-        { "conn": 0, "cmd": ["BRPOP", "blk2", "0.05"] },
-        { "conn": 0, "cmd": ["BLPOP", "blk2", "0.05"] },
-        { "conn": 0, "cmd": ["EXISTS", "blk2"] }
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "blk",
+            "1"
+          ],
+          "noWait": true
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "RPUSH",
+            "blk",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "RPUSH",
+            "blk2",
+            "x",
+            "y"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "blk2",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BRPOP",
+            "blk2",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BLPOP",
+            "blk2",
+            "0.05"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "blk2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tx-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "b",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DISCARD"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DISCARD"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "BADCMD",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "d",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "d"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "f",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "LPOP",
+            "f"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "f"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "g",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCR",
+            "g"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scan-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k1",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k2",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "MATCH",
+            "k1*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "MATCH",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "MATCH",
+            "nope*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "TYPE",
+            "string",
+            "MATCH",
+            "k1*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "TYPE",
+            "hash"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "COUNT",
+            "100",
+            "MATCH",
+            "k2*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "COUNT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SCAN",
+            "0",
+            "BOGUS"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "floats-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "f",
+            "10.5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "f",
+            "0.25"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "f",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "g",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "g",
+            "2.5e2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "s",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "s",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "f",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "missingf",
+            "1.5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "missingf"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "n",
+            "-3.5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "n",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "z",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "z",
+            "0.1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "z",
+            "0.2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "big",
+            "1e15"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "big",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "inf",
+            "inf"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "inf",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "f",
+            "inf"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "psub-resp2",
+      "connections": 2,
+      "steps": [
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PSUBSCRIBE",
+            "news*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SUBSCRIBE",
+            "news"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "news",
+            "hello"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "other",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNSUBSCRIBE",
+            "news"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "news",
+            "after-unsub"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUNSUBSCRIBE",
+            "news*"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "PUBLISH",
+            "news",
+            "nobody"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "psub-resp3",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PSUBSCRIBE",
+            "ev*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUBLISH",
+            "ev:1",
+            "hi"
+          ]
+        },
+        {
+          "conn": 0,
+          "read": true
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUNSUBSCRIBE",
+            "ev*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PUBLISH",
+            "ev:1",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "PING"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "floats-resp3",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "f",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "INCRBYFLOAT",
+            "f",
+            "1.5"
+          ]
+        }
       ]
     }
   ]

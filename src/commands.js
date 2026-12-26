@@ -6,6 +6,7 @@
 import {
   Simple, Err, Bulk, Int, NullV, Arr, MapV, SetV, PushV,
 } from './resp.js';
+import { globMatch } from './glob.js';
 
 export class CommandError extends Error {}
 
@@ -460,8 +461,130 @@ function unsubscribe({ args, server, client }) {
   return { __multi: replies };
 }
 
+function psubscribe({ args, server, client }) {
+  const replies = [];
+  for (const pattern of args.slice(1)) {
+    const count = server.psubscribe(client, pattern);
+    replies.push(PushV([Bulk('psubscribe'), Bulk(pattern), Int(count)]));
+  }
+  return { __multi: replies };
+}
+
+function punsubscribe({ args, server, client }) {
+  const pats = args.length > 1 ? args.slice(1) : [...client.patterns];
+  if (pats.length === 0) {
+    return { __multi: [PushV([Bulk('punsubscribe'), NullV('bulk'), Int(client.channels.size)])] };
+  }
+  const replies = [];
+  for (const pattern of pats) {
+    const count = server.punsubscribe(client, pattern);
+    replies.push(PushV([Bulk('punsubscribe'), Bulk(pattern), Int(count)]));
+  }
+  return { __multi: replies };
+}
+
 function publish({ args, server }) {
   return Int(server.publish(args[1], args[2]));
+}
+
+/* -------------------------------------------------------------- floats */
+
+function parseFloatStrict(text) {
+  const t = String(text).trim();
+  if (/^[+-]?(inf|infinity)$/i.test(t)) return t.startsWith('-') ? -Infinity : Infinity;
+  if (/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(t) === false) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Format like Redis' INCRBYFLOAT: plain decimal, trailing zeros trimmed. */
+function formatFloat(n) {
+  if (Math.abs(n) < 1e-4) {
+    return n.toFixed(17).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  }
+  if (Number.isInteger(n) && Math.abs(n) < 1e21) return String(n);
+  return String(parseFloat(n.toPrecision(15)));
+}
+
+function incrbyfloat({ args, store }) {
+  const key = args[1];
+  const delta = parseFloatStrict(args[2]);
+  if (delta === null) throw new CommandError('ERR value is not a valid float');
+  const entry = store.get(key);
+  let current = 0;
+  let expiresAt = null;
+  if (entry) {
+    const text = expectString(entry);
+    const parsed = parseFloatStrict(text);
+    if (parsed === null) throw new CommandError('ERR value is not a valid float');
+    current = parsed;
+    expiresAt = entry.expiresAt;
+  }
+  const next = current + delta;
+  if (!Number.isFinite(next)) throw new CommandError('ERR increment would produce NaN or Infinity');
+  const out = formatFloat(next);
+  store.put(key, { kind: 'string', value: out, expiresAt });
+  return Bulk(out);
+}
+
+/* ---------------------------------------------------------------- scan */
+
+function scan({ args, store }) {
+  if (/^\d+$/.test(args[1]) === false) throw new CommandError('ERR invalid cursor');
+  const cursor = BigInt(args[1]);
+  let pattern = '*';
+  let count = 10;
+  let type = null;
+  for (let i = 2; i < args.length; i += 2) {
+    const opt = args[i].toUpperCase();
+    if (i + 1 >= args.length) throw new CommandError(SYNTAX);
+    if (opt === 'MATCH') pattern = args[i + 1];
+    else if (opt === 'COUNT') {
+      const n = parseInt64(args[i + 1]);
+      if (n === null) throw new CommandError(NOT_INT);
+      if (n <= 0n) throw new CommandError(SYNTAX);
+      count = Number(n);
+    } else if (opt === 'TYPE') type = args[i + 1];
+    else throw new CommandError(SYNTAX);
+  }
+
+  const keys = store.keys().filter((key) => {
+    if (!globMatch(pattern, key)) return false;
+    if (type !== null) {
+      const entry = store.get(key);
+      if (!entry || entry.kind !== type) return false;
+    }
+    return true;
+  });
+
+  const index = cursor > BigInt(keys.length) ? keys.length : Number(cursor);
+  const batch = keys.slice(index, index + count);
+  const next = index + count >= keys.length ? '0' : String(index + count);
+  return Arr([Bulk(next), Arr(batch.map((key) => Bulk(key)))]);
+}
+
+/* ---------------------------------------------------------- transactions */
+
+function multi({ client }) {
+  if (client.multi) throw new CommandError('ERR MULTI calls can not be nested');
+  client.multi = { queue: [], dirty: false };
+  return Simple('OK');
+}
+
+async function exec({ client, execute }) {
+  if (!client.multi) throw new CommandError('ERR EXEC without MULTI');
+  const tx = client.multi;
+  client.multi = null;
+  if (tx.dirty) throw new CommandError('EXECABORT Transaction discarded because of previous errors.');
+  const replies = [];
+  for (const queued of tx.queue) replies.push(await execute(client, queued));
+  return Arr(replies);
+}
+
+function discard({ client }) {
+  if (!client.multi) throw new CommandError('ERR DISCARD without MULTI');
+  client.multi = null;
+  return Simple('OK');
 }
 
 /* --------------------------------------------------------------- server */
@@ -564,8 +687,15 @@ export const table = {
   smembers: { arity: 2, fn: smembers },
   sismember: { arity: 3, fn: sismember },
   scard: { arity: 2, fn: scard },
+  incrbyfloat: { arity: 3, fn: incrbyfloat },
+  scan: { arity: -2, fn: scan },
+  multi: { arity: 1, fn: multi },
+  exec: { arity: 1, fn: exec },
+  discard: { arity: 1, fn: discard },
   subscribe: { arity: -2, fn: subscribe },
   unsubscribe: { arity: -1, fn: unsubscribe },
+  psubscribe: { arity: -2, fn: psubscribe },
+  punsubscribe: { arity: -1, fn: punsubscribe },
   publish: { arity: 3, fn: publish },
   hello: { arity: -1, fn: hello },
   client: { arity: -2, fn: clientCmd },

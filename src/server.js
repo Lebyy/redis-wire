@@ -1,14 +1,19 @@
 // TCP server: per-client command queue (pipelining in order), RESP protocol
-// negotiation, pub/sub push deliveries and blocking list pops.
+// negotiation, MULTI/EXEC transactions, pub/sub + pattern fan-out and blocking
+// list pops.
 
 import net from 'node:net';
-import { encode, parseBuffer, frameToArgs, Err, NullV, PushV, Bulk, Arr } from './resp.js';
+import { encode, parseBuffer, frameToArgs, Err, NullV, PushV, Bulk, Arr, Simple } from './resp.js';
 import { Store } from './store.js';
 import { table, CommandError } from './commands.js';
+import { globMatch } from './glob.js';
 
 const SUBSCRIBED_ALLOWED = new Set([
   'subscribe', 'unsubscribe', 'psubscribe', 'punsubscribe', 'ping', 'quit', 'reset',
 ]);
+
+// Commands that run immediately (never queued) while a MULTI is open.
+const TX_CONTROL = new Set(['multi', 'exec', 'discard', 'watch', 'reset']);
 
 const AGGREGATE_START = new Set(['+', '-', ':', '$', '*', '%', '~', '>', ',', '#', '_', '(', '=', '!']);
 
@@ -23,10 +28,18 @@ function tokenizeInline(line) {
   return out;
 }
 
+function unknownCommand(args) {
+  const rest = args.slice(1).map((a) => `'${a}' `).join('');
+  return rest
+    ? `ERR unknown command '${args[0]}', with args beginning with: ${rest}`
+    : `ERR unknown command '${args[0]}'`;
+}
+
 export function createServer(options = {}) {
   const store = new Store({ now: options.now ?? Date.now });
   const clients = new Set();
   const channels = new Map();
+  const patterns = new Map();
   const waiters = new Map();
   let nextClientId = 1;
 
@@ -35,11 +48,13 @@ export function createServer(options = {}) {
 
   /* ------------------------------------------------------------ pub/sub */
 
+  const totalSubs = (client) => client.channels.size + client.patterns.size;
+
   api.subscribe = (client, channel) => {
     client.channels.add(channel);
     if (!channels.has(channel)) channels.set(channel, new Set());
     channels.get(channel).add(client);
-    return client.channels.size;
+    return totalSubs(client);
   };
 
   api.unsubscribe = (client, channel) => {
@@ -49,21 +64,53 @@ export function createServer(options = {}) {
       set.delete(client);
       if (set.size === 0) channels.delete(channel);
     }
-    return client.channels.size;
+    return totalSubs(client);
+  };
+
+  api.psubscribe = (client, pattern) => {
+    client.patterns.add(pattern);
+    if (!patterns.has(pattern)) patterns.set(pattern, new Set());
+    patterns.get(pattern).add(client);
+    return totalSubs(client);
+  };
+
+  api.punsubscribe = (client, pattern) => {
+    client.patterns.delete(pattern);
+    const set = patterns.get(pattern);
+    if (set) {
+      set.delete(client);
+      if (set.size === 0) patterns.delete(pattern);
+    }
+    return totalSubs(client);
   };
 
   api.publish = (channel, message) => {
-    const subs = channels.get(channel);
-    if (!subs) return 0;
     let delivered = 0;
-    for (const client of subs) {
-      if (client.closed) continue;
-      delivered += 1;
-      // Deliver after the publisher's own reply is written, like real Redis.
-      setImmediate(() => {
-        if (client.closed) return;
-        client.socket.write(encode(PushV([Bulk('message'), Bulk(channel), Bulk(message)]), client.protocol));
-      });
+    const subs = channels.get(channel);
+    if (subs) {
+      for (const client of subs) {
+        if (client.closed) continue;
+        delivered += 1;
+        // Deliver after the publisher's own reply is written, like real Redis.
+        setImmediate(() => {
+          if (client.closed) return;
+          client.socket.write(encode(PushV([Bulk('message'), Bulk(channel), Bulk(message)]), client.protocol));
+        });
+      }
+    }
+    for (const [pattern, set] of patterns) {
+      if (!globMatch(pattern, channel)) continue;
+      for (const client of set) {
+        if (client.closed) continue;
+        delivered += 1;
+        setImmediate(() => {
+          if (client.closed) return;
+          client.socket.write(encode(
+            PushV([Bulk('pmessage'), Bulk(pattern), Bulk(channel), Bulk(message)]),
+            client.protocol,
+          ));
+        });
+      }
     }
     return delivered;
   };
@@ -107,32 +154,51 @@ export function createServer(options = {}) {
 
   /* ------------------------------------------------------------ dispatch */
 
-  async function runCommand(client, args) {
+  /** Validate command name + arity; returns {name, cmd} or {error}. */
+  function lookup(args) {
     const name = args[0].toLowerCase();
-
-    if (client.protocol === 2 && client.channels.size > 0 && !SUBSCRIBED_ALLOWED.has(name)) {
-      return Err(`ERR Can't execute '${name}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context`);
-    }
-
     const cmd = table[name];
-    if (!cmd) {
-      const rest = args.slice(1).map((a) => `'${a}' `).join('');
-      return Err(rest
-        ? `ERR unknown command '${args[0]}', with args beginning with: ${rest}`
-        : `ERR unknown command '${args[0]}'`);
-    }
+    if (!cmd) return { error: unknownCommand(args) };
     if (cmd.arity > 0 ? args.length !== cmd.arity : args.length < -cmd.arity) {
-      return Err(`ERR wrong number of arguments for '${name}' command`);
+      return { error: `ERR wrong number of arguments for '${name}' command` };
     }
+    return { name, cmd };
+  }
 
+  /** Run a command (no MULTI queueing, no subscribe-mode checks). */
+  async function execute(client, args) {
+    const found = lookup(args);
+    if (found.error) return Err(found.error);
     try {
-      const result = await cmd.fn({ args, client, server: api, protocol: client.protocol, store });
-      if (/^(l|r)push$/.test(name)) serveWaiters(args[1]);
+      const result = await found.cmd.fn({
+        args, client, server: api, protocol: client.protocol, store, execute,
+      });
+      if (/^(l|r)push$/.test(found.name)) serveWaiters(args[1]);
       return result;
     } catch (error) {
       if (error instanceof CommandError) return Err(error.message);
       throw error;
     }
+  }
+
+  async function runCommand(client, args) {
+    const name = args[0].toLowerCase();
+
+    if (client.protocol === 2 && totalSubs(client) > 0 && !SUBSCRIBED_ALLOWED.has(name)) {
+      return Err(`ERR Can't execute '${name}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context`);
+    }
+
+    if (client.multi && !TX_CONTROL.has(name)) {
+      const found = lookup(args);
+      if (found.error) {
+        client.multi.dirty = true;
+        return Err(found.error);
+      }
+      client.multi.queue.push(args);
+      return Simple('QUEUED');
+    }
+
+    return execute(client, args);
   }
 
   function writeReply(client, reply) {
@@ -152,6 +218,8 @@ export function createServer(options = {}) {
       socket,
       protocol: 2,
       channels: new Set(),
+      patterns: new Set(),
+      multi: null,
       buffer: Buffer.alloc(0),
       queue: Promise.resolve(),
       closed: false,
@@ -165,6 +233,7 @@ export function createServer(options = {}) {
       clients.delete(client);
       api.connections = clients.size;
       for (const ch of [...client.channels]) api.unsubscribe(client, ch);
+      for (const p of [...client.patterns]) api.punsubscribe(client, p);
     };
 
     socket.on('close', cleanup);

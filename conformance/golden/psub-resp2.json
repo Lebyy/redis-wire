@@ -1,0 +1,20 @@
+{
+  "name": "psub-resp2",
+  "captured_at": "2026-12-26T14:34:48.325Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:34:47.991Z)",
+  "steps": [
+    "+OK\r\n",
+    "*3\r\n$10\r\npsubscribe\r\n$5\r\nnews*\r\n:1\r\n",
+    "*3\r\n$9\r\nsubscribe\r\n$4\r\nnews\r\n:2\r\n",
+    ":2\r\n",
+    "*3\r\n$7\r\nmessage\r\n$4\r\nnews\r\n$5\r\nhello\r\n",
+    "*4\r\n$8\r\npmessage\r\n$5\r\nnews*\r\n$4\r\nnews\r\n$5\r\nhello\r\n",
+    ":0\r\n",
+    "*3\r\n$11\r\nunsubscribe\r\n$4\r\nnews\r\n:1\r\n",
+    ":1\r\n",
+    "*4\r\n$8\r\npmessage\r\n$5\r\nnews*\r\n$4\r\nnews\r\n$11\r\nafter-unsub\r\n",
+    "*3\r\n$12\r\npunsubscribe\r\n$5\r\nnews*\r\n:0\r\n",
+    ":0\r\n",
+    "+PONG\r\n"
+  ]
+}

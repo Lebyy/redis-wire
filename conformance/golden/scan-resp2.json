@@ -1,0 +1,20 @@
+{
+  "name": "scan-resp2",
+  "captured_at": "2026-12-26T14:34:48.308Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:34:47.991Z)",
+  "steps": [
+    "+OK\r\n",
+    "+OK\r\n",
+    "+OK\r\n",
+    ":1\r\n",
+    "*2\r\n$1\r\n0\r\n*1\r\n$2\r\nk1\r\n",
+    "*2\r\n$1\r\n0\r\n*1\r\n$1\r\nh\r\n",
+    "*2\r\n$1\r\n0\r\n*0\r\n",
+    "*2\r\n$1\r\n0\r\n*1\r\n$2\r\nk1\r\n",
+    "*2\r\n$1\r\n0\r\n*1\r\n$1\r\nh\r\n",
+    "*2\r\n$1\r\n0\r\n*1\r\n$2\r\nk2\r\n",
+    "-ERR invalid cursor\r\n",
+    "-ERR syntax error\r\n",
+    "-ERR syntax error\r\n"
+  ]
+}

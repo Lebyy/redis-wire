@@ -1,0 +1,28 @@
+{
+  "name": "floats-resp2",
+  "captured_at": "2026-12-26T14:34:48.319Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:34:47.991Z)",
+  "steps": [
+    "+OK\r\n",
+    "+OK\r\n",
+    "$5\r\n10.75\r\n",
+    "$5\r\n11.75\r\n",
+    "+OK\r\n",
+    "$3\r\n255\r\n",
+    "+OK\r\n",
+    "-ERR value is not a valid float\r\n",
+    "-ERR value is not a valid float\r\n",
+    "$3\r\n1.5\r\n",
+    "$3\r\n1.5\r\n",
+    "+OK\r\n",
+    "$4\r\n-2.5\r\n",
+    "+OK\r\n",
+    "$3\r\n0.1\r\n",
+    "$3\r\n0.3\r\n",
+    "+OK\r\n",
+    "$16\r\n1000000000000001\r\n",
+    "+OK\r\n",
+    "-ERR increment would produce NaN or Infinity\r\n",
+    "-ERR increment would produce NaN or Infinity\r\n"
+  ]
+}

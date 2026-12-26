@@ -1,7 +1,7 @@
 {
   "name": "lists-resp2",
-  "captured_at": "2026-12-26T14:08:51.196Z",
-  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:08:51.066Z)",
+  "captured_at": "2026-12-26T14:34:48.068Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:34:47.991Z)",
   "steps": [
     "+OK\r\n",
     ":3\r\n",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:09:11.331Z",
+  "generatedAt": "2026-12-26T14:35:29.785Z",
   "target": "live redis",
   "results": [
     {
@@ -65,12 +65,60 @@
       "pass": true,
       "failures": [],
       "failureCount": 0
+    },
+    {
+      "name": "tx-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 31,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "scan-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 13,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "floats-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 21,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "psub-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 13,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "psub-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 8,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "floats-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 4,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
     }
   ],
   "totals": {
-    "sessions": 8,
-    "passed": 8,
+    "sessions": 14,
+    "passed": 14,
     "failed": 0,
-    "steps": 153
+    "steps": 243
   }
 }
