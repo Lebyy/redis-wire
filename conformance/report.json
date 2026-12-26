@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:35:29.785Z",
+  "generatedAt": "2026-12-26T14:52:23.626Z",
   "target": "live redis",
   "results": [
     {
@@ -113,12 +113,36 @@
       "pass": true,
       "failures": [],
       "failureCount": 0
+    },
+    {
+      "name": "watch-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 81,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "watch-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 13,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "hscan-sscan-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 22,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
     }
   ],
   "totals": {
-    "sessions": 14,
-    "passed": 14,
+    "sessions": 17,
+    "passed": 17,
     "failed": 0,
-    "steps": 243
+    "steps": 359
   }
 }

@@ -1908,6 +1908,873 @@
           ]
         }
       ]
+    },
+    {
+      "name": "watch-resp2",
+      "connections": 2,
+      "steps": [
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "w",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "w"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "w",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "w"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "w",
+            "3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "b",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "w"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "w",
+            "4"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNWATCH"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "c",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNWATCH"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "nokey"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "nokey",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "d",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "nope2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "e",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "w"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "w",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "f",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "w"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "g",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNWATCH"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "h",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "k1",
+            "k2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNWATCH",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "UNWATCH"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "existk",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "existk",
+            "nope3"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "existk",
+            "2",
+            "NX"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "DEL",
+            "nope3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "j",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "j"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "k"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "k",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DISCARD"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "x3",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "y",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "y"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "y",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "DISCARD"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "z2",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "y2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "ok1",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "y2",
+            "9"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "ok2",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "ok2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "watch-resp3",
+      "connections": 2,
+      "steps": [
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "kw",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "kw"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SET",
+            "kw",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "rr",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "rr"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "kw"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "s",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hscan-sscan-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSET",
+            "h",
+            "f1",
+            "v1",
+            "f2",
+            "2",
+            "f3",
+            "3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0",
+            "COUNT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0",
+            "MATCH",
+            "f1*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0",
+            "MATCH",
+            "zz*"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0",
+            "COUNT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0",
+            "NOVALUES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "str",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h",
+            "0",
+            "TYPE",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HSCAN",
+            "h"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "s",
+            "3",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "s",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "s",
+            "0",
+            "COUNT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "s",
+            "0",
+            "MATCH",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "missing",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "str",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "s",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SSCAN",
+            "s",
+            "0",
+            "TYPE",
+            "x"
+          ]
+        }
+      ]
     }
   ]
 }

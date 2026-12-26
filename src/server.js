@@ -84,6 +84,11 @@ export function createServer(options = {}) {
     return totalSubs(client);
   };
 
+  api.expireTick = (overrides = {}) => store.expireTick({
+    sample: options.activeExpiry?.sample ?? 20,
+    ...overrides,
+  });
+
   api.publish = (channel, message) => {
     let delivered = 0;
     const subs = channels.get(channel);
@@ -125,6 +130,7 @@ export function createServer(options = {}) {
       const entry = store.get(key);
       if (!entry || entry.kind !== 'list' || entry.value.length === 0) return;
       const value = waiter.kind === 'left' ? entry.value.shift() : entry.value.pop();
+      store.touch(key);
       if (entry.value.length === 0) store.del(key);
       waiter.finish(Arr([Bulk(key), Bulk(value)]));
     }
@@ -220,6 +226,7 @@ export function createServer(options = {}) {
       channels: new Set(),
       patterns: new Set(),
       multi: null,
+      watched: new Map(),
       buffer: Buffer.alloc(0),
       queue: Promise.resolve(),
       closed: false,
@@ -297,6 +304,13 @@ export function createServer(options = {}) {
 
   /* ---------------------------------------------------------- lifecycle */
 
+  const expiryIntervalMs = options.activeExpiry?.intervalMs ?? 0;
+  if (expiryIntervalMs > 0) {
+    const timer = setInterval(() => api.expireTick(), expiryIntervalMs);
+    if (typeof timer.unref === 'function') timer.unref();
+    api.expiryTimer = timer;
+  }
+
   api.listen = (port = 0, host = '127.0.0.1') => new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, () => {
@@ -308,6 +322,7 @@ export function createServer(options = {}) {
   });
 
   api.close = async () => {
+    if (api.expiryTimer) clearInterval(api.expiryTimer);
     for (const list of [...waiters.values()]) for (const waiter of [...list]) waiter.finish(NullV('array'));
     waiters.clear();
     for (const client of [...clients]) client.socket.destroy();

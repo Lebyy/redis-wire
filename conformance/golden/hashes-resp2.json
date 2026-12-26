@@ -1,7 +1,7 @@
 {
   "name": "hashes-resp2",
-  "captured_at": "2026-12-26T14:34:48.000Z",
-  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:34:47.991Z)",
+  "captured_at": "2026-12-26T14:48:36.412Z",
+  "captured_from": "redis-server 8.12.2 (captured 2026-12-26T14:48:36.403Z)",
   "steps": [
     "+OK\r\n",
     ":2\r\n",

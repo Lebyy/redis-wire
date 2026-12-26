@@ -221,6 +221,7 @@ function expire({ args, store }) {
     return Int(1);
   }
   entry.expiresAt = store.now() + Number(seconds) * 1000;
+  store.touch(args[1]);
   return Int(1);
 }
 
@@ -270,6 +271,7 @@ function hdel({ args, store }) {
   for (const field of args.slice(2)) {
     if (map.delete(field)) removed += 1;
   }
+  if (removed > 0) store.touch(args[1]);
   if (map.size === 0) store.del(args[1]);
   return Int(removed);
 }
@@ -335,6 +337,7 @@ function popBase({ args, store }, left) {
   if (!entry) return NullV('bulk');
   const list = expectList(entry);
   const value = left ? list.shift() : list.pop();
+  store.touch(key);
   if (list.length === 0) store.del(key);
   return Bulk(value);
 }
@@ -381,6 +384,7 @@ async function blpopBase(ctx, left) {
     const list = expectList(entry);
     if (list.length === 0) continue;
     const value = left ? list.shift() : list.pop();
+    store.touch(key);
     if (list.length === 0) store.del(key);
     return Arr([Bulk(key), Bulk(value)]);
   }
@@ -415,6 +419,7 @@ function srem({ args, store }) {
   const setMap = expectSet(entry);
   let removed = 0;
   for (const member of args.slice(2)) if (setMap.delete(member)) removed += 1;
+  if (removed > 0) store.touch(args[1]);
   if (setMap.size === 0) store.del(args[1]);
   return Int(removed);
 }
@@ -571,11 +576,15 @@ function multi({ client }) {
   return Simple('OK');
 }
 
-async function exec({ client, execute }) {
+async function exec({ client, store, execute }) {
   if (!client.multi) throw new CommandError('ERR EXEC without MULTI');
   const tx = client.multi;
   client.multi = null;
+  const watched = [...client.watched.entries()];
+  client.watched.clear();
+  const casDirty = watched.some(([key, version]) => store.version(key) !== version);
   if (tx.dirty) throw new CommandError('EXECABORT Transaction discarded because of previous errors.');
+  if (casDirty) return NullV('array');
   const replies = [];
   for (const queued of tx.queue) replies.push(await execute(client, queued));
   return Arr(replies);
@@ -584,7 +593,89 @@ async function exec({ client, execute }) {
 function discard({ client }) {
   if (!client.multi) throw new CommandError('ERR DISCARD without MULTI');
   client.multi = null;
+  client.watched.clear();
   return Simple('OK');
+}
+
+function watch({ args, client, store }) {
+  if (client.multi) throw new CommandError('ERR WATCH inside MULTI is not allowed');
+  for (const key of args.slice(1)) client.watched.set(key, store.version(key));
+  return Simple('OK');
+}
+
+function unwatch({ client }) {
+  client.watched.clear();
+  return Simple('OK');
+}
+
+/* -------------------------------------------------------- HSCAN / SSCAN */
+
+function parseCursor(text) {
+  if (/^\d+$/.test(text) === false) throw new CommandError('ERR invalid cursor');
+  return BigInt(text);
+}
+
+function parseCursorOptions(args, start, { allowNoValues = false } = {}) {
+  let pattern = '*';
+  let count = 10;
+  let noValues = false;
+  let i = start;
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'MATCH' || opt === 'COUNT') {
+      if (i + 1 >= args.length) throw new CommandError(SYNTAX);
+      if (opt === 'MATCH') pattern = args[i + 1];
+      else {
+        const n = parseInt64(args[i + 1]);
+        if (n === null) throw new CommandError(NOT_INT);
+        if (n <= 0n) throw new CommandError(SYNTAX);
+        count = Number(n);
+      }
+      i += 2;
+    } else if (allowNoValues && opt === 'NOVALUES') {
+      noValues = true;
+      i += 1;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+  return { pattern, count, noValues };
+}
+
+function hscan({ args, store }) {
+  const cursor = parseCursor(args[2]);
+  const { pattern, count, noValues } = parseCursorOptions(args, 3, { allowNoValues: true });
+  const entry = store.get(args[1]);
+  if (!entry) return Arr([Bulk('0'), Arr([])]);
+  const map = expectHash(entry);
+  const fields = [...map.keys()].filter((field) => globMatch(pattern, field));
+  // Small hashes are listpack-encoded in Redis, which returns everything in one call.
+  const effective = map.size <= 128 ? fields.length : count;
+  const index = cursor > BigInt(fields.length) ? fields.length : Number(cursor);
+  const batch = fields.slice(index, index + effective);
+  const next = index + effective >= fields.length ? '0' : String(index + effective);
+  const flat = [];
+  for (const field of batch) {
+    flat.push(Bulk(field));
+    if (!noValues) flat.push(Bulk(map.get(field)));
+  }
+  return Arr([Bulk(next), Arr(flat)]);
+}
+
+function sscan({ args, store }) {
+  const cursor = parseCursor(args[2]);
+  const { pattern, count } = parseCursorOptions(args, 3);
+  const entry = store.get(args[1]);
+  if (!entry) return Arr([Bulk('0'), Arr([])]);
+  const setMap = expectSet(entry);
+  const members = setMembers(setMap).filter((member) => globMatch(pattern, member));
+  const allInts = [...setMap.keys()].every((member) => parseInt64(member) !== null);
+  // intset (<=512) and listpack (<=128) sets return everything in one call.
+  const effective = setMap.size <= (allInts ? 512 : 128) ? members.length : count;
+  const index = cursor > BigInt(members.length) ? members.length : Number(cursor);
+  const batch = members.slice(index, index + effective);
+  const next = index + effective >= members.length ? '0' : String(index + effective);
+  return Arr([Bulk(next), Arr(batch.map((member) => Bulk(member)))]);
 }
 
 /* --------------------------------------------------------------- server */
@@ -692,6 +783,10 @@ export const table = {
   multi: { arity: 1, fn: multi },
   exec: { arity: 1, fn: exec },
   discard: { arity: 1, fn: discard },
+  watch: { arity: -2, fn: watch },
+  unwatch: { arity: 1, fn: unwatch },
+  hscan: { arity: -3, fn: hscan },
+  sscan: { arity: -3, fn: sscan },
   subscribe: { arity: -2, fn: subscribe },
   unsubscribe: { arity: -1, fn: unsubscribe },
   psubscribe: { arity: -2, fn: psubscribe },
