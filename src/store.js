@@ -1,6 +1,10 @@
 // In-memory keyspace with lazy expiry, a sampled active-expiry tick, per-key
 // modification versions (for WATCH) and an injectable clock.
 
+// One global counter so versions are unique across databases (SWAPDB relies
+// on this: a key moved in from another DB can never reuse a watched version).
+let VERSION_CLOCK = 0;
+
 export class Store {
   constructor({ now = Date.now } = {}) {
     this.now = now;
@@ -13,7 +17,8 @@ export class Store {
   /** Bump the modification version of a key (called on every write). */
   touch(key) {
     this.clock += 1;
-    this.versions.set(key, this.clock);
+    VERSION_CLOCK += 1;
+    this.versions.set(key, VERSION_CLOCK);
   }
 
   /** Current modification version; 0 means never written. */

@@ -839,6 +839,266 @@ function zscan({ args, store }) {
   return Arr([Bulk(next), Arr(flat)]);
 }
 
+/* ------------------------------------------------------- zset extras */
+
+function zpopBase(ctx, max) {
+  const { args, store, protocol } = ctx;
+  if (args.length > 3) throw new CommandError(SYNTAX);
+  let count = null;
+  if (args.length === 3) {
+    if (/^\d+$/.test(args[2]) === false) throw new CommandError('ERR value is out of range, must be positive');
+    const n = parseInt64(args[2]);
+    if (n === null) throw new CommandError('ERR value is out of range, must be positive');
+    count = Number(n);
+  }
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Arr([]);
+  const map = expectZset(entry);
+  let entries = sortedEntries(map);
+  if (max) entries = [...entries].reverse();
+  const want = count === null ? 1 : count;
+  const popped = entries.slice(0, want);
+  for (const [member] of popped) map.delete(member);
+  if (popped.length > 0) {
+    if (map.size === 0) store.del(key);
+    else store.touch(key);
+  }
+  if (count === null) {
+    if (popped.length === 0) return Arr([]);
+    const [member, score] = popped[0];
+    return Arr([Bulk(member), scoreReply(score, protocol)]);
+  }
+  if (protocol >= 3) return Arr(popped.map(([member, score]) => Arr([Bulk(member), DoubleV(score)])));
+  return Arr(popped.flatMap(([member, score]) => [Bulk(member), Bulk(formatScore(score))]));
+}
+
+function zpopmin(ctx) { return zpopBase(ctx, false); }
+function zpopmax(ctx) { return zpopBase(ctx, true); }
+
+function zrandmember(ctx) {
+  const { args, store, protocol } = ctx;
+  if (args.length > 4) throw new CommandError(SYNTAX);
+  let count = null;
+  let withScores = false;
+  if (args.length >= 3) {
+    const raw = args[2];
+    if (/^(0|-?[1-9][0-9]*)$/.test(raw) === false) throw new CommandError(NOT_INT);
+    const n = parseInt64(raw);
+    if (n === null) throw new CommandError(NOT_INT);
+    count = Number(n);
+    if (args.length === 4) {
+      if (args[3].toUpperCase() !== 'WITHSCORES') throw new CommandError(SYNTAX);
+      withScores = true;
+    }
+  }
+  const entry = store.get(args[1]);
+  if (!entry) {
+    if (count === null) return NullV('bulk');
+    return Arr([]);
+  }
+  const map = expectZset(entry);
+  const pairs = sortedEntries(map);
+  if (count === null) {
+    return Bulk(pairs[Math.floor(Math.random() * pairs.length)][0]);
+  }
+  if (count === 0) return Arr([]);
+  let picked;
+  if (count > 0) {
+    if (count >= pairs.length) {
+      picked = pairs;
+    } else {
+      const pool = [...pairs];
+      for (let i = 0; i < count; i += 1) {
+        const j = i + Math.floor(Math.random() * (pool.length - i));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      picked = pool.slice(0, count);
+    }
+  } else {
+    picked = [];
+    for (let i = 0; i < -count; i += 1) {
+      picked.push(pairs[Math.floor(Math.random() * pairs.length)]);
+    }
+  }
+  if (!withScores) return Arr(picked.map(([member]) => Bulk(member)));
+  if (protocol >= 3) return Arr(picked.map(([member, score]) => Arr([Bulk(member), DoubleV(score)])));
+  return Arr(picked.flatMap(([member, score]) => [Bulk(member), Bulk(formatScore(score))]));
+}
+
+function zlexcount({ args, store }) {
+  const min = parseLexBound(args[2]);
+  const max = parseLexBound(args[3]);
+  if (min === null || max === null) throw new CommandError('ERR min or max not valid string range item');
+  const entry = store.get(args[1]);
+  if (!entry) return Int(0);
+  const map = expectZset(entry);
+  let n = 0;
+  for (const member of map.keys()) {
+    if (lexMinOk(member, min) && lexMaxOk(member, max)) n += 1;
+  }
+  return Int(n);
+}
+
+function zremrangebyrank({ args, store }) {
+  const start = parseInt64(args[2]);
+  const stop = parseInt64(args[3]);
+  if (start === null || stop === null) throw new CommandError(NOT_INT);
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  const map = expectZset(entry);
+  const entries = sortedEntries(map);
+  const len = entries.length;
+  let s = start < 0n ? len + Number(start) : Number(start);
+  let e = stop < 0n ? len + Number(stop) : Number(stop);
+  if (s < 0) s = 0;
+  if (e >= len) e = len - 1;
+  const victims = s > e || s >= len ? [] : entries.slice(s, e + 1);
+  for (const [member] of victims) map.delete(member);
+  if (victims.length > 0) {
+    if (map.size === 0) store.del(key);
+    else store.touch(key);
+  }
+  return Int(victims.length);
+}
+
+function zremrangebyscore({ args, store }) {
+  const min = parseScoreBound(args[2]);
+  const max = parseScoreBound(args[3]);
+  if (min === null || max === null) throw new CommandError('ERR min or max is not a float');
+  const key = args[1];
+  const entry = store.get(key);
+  if (!entry) return Int(0);
+  const map = expectZset(entry);
+  const victims = [];
+  for (const [member, score] of map) {
+    const low = min.exclusive ? score > min.value : score >= min.value;
+    const high = max.exclusive ? score < max.value : score <= max.value;
+    if (low && high) victims.push(member);
+  }
+  for (const member of victims) map.delete(member);
+  if (victims.length > 0) {
+    if (map.size === 0) store.del(key);
+    else store.touch(key);
+  }
+  return Int(victims.length);
+}
+
+function zunioninter(ctx, isInter) {
+  const { args, store } = ctx;
+  const name = args[0].toLowerCase();
+  const dest = args[1];
+  const numkeys = parseInt64(args[2]);
+  if (numkeys === null) throw new CommandError(NOT_INT);
+  if (numkeys < 1n) throw new CommandError(`ERR at least 1 input key is needed for '${name}' command`);
+  if (BigInt(args.length - 3) < numkeys) throw new CommandError(SYNTAX);
+  const n = Number(numkeys);
+  const keys = args.slice(3, 3 + n);
+  let i = 3 + n;
+  const weights = new Array(n).fill(1);
+  let aggregate = 'SUM';
+  while (i < args.length) {
+    const opt = args[i].toUpperCase();
+    if (opt === 'WEIGHTS') {
+      if (i + n >= args.length) throw new CommandError(SYNTAX);
+      for (let j = 0; j < n; j += 1) {
+        const w = parseFloatStrict(args[i + 1 + j]);
+        if (w === null) throw new CommandError('ERR weight value is not a float');
+        weights[j] = w;
+      }
+      i += n + 1;
+    } else if (opt === 'AGGREGATE') {
+      if (i + 1 >= args.length) throw new CommandError(SYNTAX);
+      const agg = args[i + 1].toUpperCase();
+      if (agg !== 'SUM' && agg !== 'MIN' && agg !== 'MAX') throw new CommandError(SYNTAX);
+      aggregate = agg;
+      i += 2;
+    } else {
+      throw new CommandError(SYNTAX);
+    }
+  }
+
+  const maps = [];
+  for (const key of keys) {
+    const entry = store.get(key);
+    if (!entry) {
+      maps.push(new Map());
+    } else if (entry.kind === 'zset') {
+      maps.push(entry.value);
+    } else if (entry.kind === 'set') {
+      const asZset = new Map();
+      for (const member of entry.value.keys()) asZset.set(member, 1);
+      maps.push(asZset);
+    } else {
+      throw new CommandError(WRONGTYPE);
+    }
+  }
+
+  const combine = (acc, next) => {
+    if (aggregate === 'SUM') return acc + next;
+    if (aggregate === 'MIN') return Math.min(acc, next);
+    return Math.max(acc, next);
+  };
+  const result = new Map();
+  if (isInter) {
+    for (const [member, score] of maps[0]) {
+      let acc = score * weights[0];
+      let present = true;
+      for (let k = 1; k < maps.length; k += 1) {
+        if (!maps[k].has(member)) {
+          present = false;
+          break;
+        }
+        acc = combine(acc, maps[k].get(member) * weights[k]);
+      }
+      if (present) result.set(member, acc);
+    }
+  } else {
+    for (let k = 0; k < maps.length; k += 1) {
+      for (const [member, score] of maps[k]) {
+        const weighted = score * weights[k];
+        if (result.has(member)) result.set(member, combine(result.get(member), weighted));
+        else result.set(member, weighted);
+      }
+    }
+  }
+
+  if (result.size === 0) {
+    store.del(dest);
+    return Int(0);
+  }
+  store.put(dest, { kind: 'zset', value: result, expiresAt: null });
+  return Int(result.size);
+}
+
+function zunionstore(ctx) { return zunioninter(ctx, false); }
+function zinterstore(ctx) { return zunioninter(ctx, true); }
+
+function swapdb({ args, server }) {
+  const parseIndex = (text, which) => {
+    const n = parseInt64(text);
+    if (n === null) throw new CommandError(`ERR invalid ${which} DB index`);
+    if (n < 0n || n > 15n) throw new CommandError('ERR DB index is out of range');
+    return Number(n);
+  };
+  const first = parseIndex(args[1], 'first');
+  const second = parseIndex(args[2], 'second');
+  if (first === second) return Simple('OK');
+  const a = server.stores[first];
+  const b = server.stores[second];
+  // Redis signals watched keys that exist in either DB before swapping.
+  for (const key of a.data.keys()) a.touch(key);
+  for (const key of b.data.keys()) b.touch(key);
+  const data = a.data;
+  a.data = b.data;
+  b.data = data;
+  const versions = a.versions;
+  a.versions = b.versions;
+  b.versions = versions;
+  return Simple('OK');
+}
+
 /* -------------------------------------------------------------- floats */
 
 function parseFloatStrict(text) {
@@ -1246,6 +1506,15 @@ export const table = {
   zrem: { arity: -3, fn: zrem },
   zincrby: { arity: 4, fn: zincrby },
   zscan: { arity: -3, fn: zscan },
+  zpopmin: { arity: -2, fn: zpopmin },
+  zpopmax: { arity: -2, fn: zpopmax },
+  zrandmember: { arity: -2, fn: zrandmember },
+  zlexcount: { arity: 4, fn: zlexcount },
+  zremrangebyrank: { arity: 4, fn: zremrangebyrank },
+  zremrangebyscore: { arity: 4, fn: zremrangebyscore },
+  zunionstore: { arity: -4, fn: zunionstore },
+  zinterstore: { arity: -4, fn: zinterstore },
+  swapdb: { arity: 3, fn: swapdb },
   ttl: { arity: 2, fn: ttl },
   pttl: { arity: 2, fn: pttl },
   hset: { arity: -4, fn: hset },

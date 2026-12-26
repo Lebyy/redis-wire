@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T15:14:37.510Z",
+  "generatedAt": "2026-12-26T15:23:40.824Z",
   "target": "live redis",
   "results": [
     {
@@ -217,12 +217,68 @@
       "pass": true,
       "failures": [],
       "failureCount": 0
+    },
+    {
+      "name": "zpop-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 18,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zrandmember-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 23,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zlexcount-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 12,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zremrange-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 20,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "swapdb-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 31,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zunion-resp2",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 30,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
+    },
+    {
+      "name": "zsets-extras-resp3",
+      "target": "live redis at 127.0.0.1:6399",
+      "steps": 21,
+      "pass": true,
+      "failures": [],
+      "failureCount": 0
     }
   ],
   "totals": {
-    "sessions": 27,
-    "passed": 27,
+    "sessions": 34,
+    "passed": 34,
     "failed": 0,
-    "steps": 672
+    "steps": 827
   }
 }

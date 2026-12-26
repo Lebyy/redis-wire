@@ -8,7 +8,7 @@ import {
 const sessions = loadSessions();
 
 test('golden transcripts exist and were captured from a real redis-server', () => {
-  assert.ok(sessions.length >= 27);
+  assert.ok(sessions.length >= 34);
   for (const session of sessions) {
     const golden = loadGolden(session.name);
     assert.equal(golden.name, session.name);
@@ -28,7 +28,7 @@ test('every golden session matches byte-for-byte against redis-wire', async () =
       assert.deepEqual(failures, [], `session ${session.name} mismatches`);
       steps += session.steps.filter((s) => !s.noWait).length;
     }
-    assert.ok(steps >= 660, `expected at least 660 compared steps, got ${steps}`);
+    assert.ok(steps >= 820, `expected at least 820 compared steps, got ${steps}`);
   } finally {
     await server.close();
   }

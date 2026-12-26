@@ -5498,6 +5498,1383 @@
           ]
         }
       ]
+    },
+    {
+      "name": "zpop-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "z"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMAX",
+            "z"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMAX",
+            "z",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z",
+            "1",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "1",
+            "extra"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "str"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMAX",
+            "str",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zrandmember-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "missing",
+            "3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "missing",
+            "-3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "missing",
+            "3",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "5"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "-3"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "-0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "-2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "1",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "1",
+            "WITHSCORES",
+            "extra"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "str"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "str",
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zlexcount-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "lx",
+            "0",
+            "a",
+            "0",
+            "b",
+            "0",
+            "c",
+            "0",
+            "d"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx",
+            "[b",
+            "[c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx",
+            "(b",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx",
+            "-",
+            "(c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx",
+            "+",
+            "-"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx",
+            "bad",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "missing",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "lx"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "str",
+            "-",
+            "+"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zremrange-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c",
+            "4",
+            "d",
+            "5",
+            "e"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYRANK",
+            "r",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "r",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYRANK",
+            "r",
+            "-1",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYRANK",
+            "r",
+            "5",
+            "9"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYRANK",
+            "r",
+            "a",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYRANK",
+            "r",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYSCORE",
+            "r",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "r",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYSCORE",
+            "r",
+            "(1",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "r",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYSCORE",
+            "r",
+            "bad",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYSCORE",
+            "r",
+            "0",
+            "10"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "r"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYSCORE",
+            "missing",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYRANK",
+            "str",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZREMRANGEBYSCORE",
+            "str",
+            "0",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swapdb-resp2",
+      "connections": 2,
+      "steps": [
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "one",
+            "hello"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "one"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "GET",
+            "one"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SELECT",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "16"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "16",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "-1",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "abc",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "1",
+            "extra"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "15"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "k",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "k"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "WATCH",
+            "ghost"
+          ]
+        },
+        {
+          "conn": 1,
+          "cmd": [
+            "SWAPDB",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "MULTI"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "a",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXEC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zunion-resp2",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z1",
+            "1",
+            "a",
+            "2",
+            "b"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z2",
+            "3",
+            "b",
+            "4",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "WEIGHTS",
+            "2",
+            "3",
+            "AGGREGATE",
+            "SUM"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "AGGREGATE",
+            "MIN"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "AGGREGATE",
+            "MAX"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "0",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "abc",
+            "z1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "3",
+            "z1",
+            "z2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "1",
+            "z1",
+            "BOGUS",
+            "x"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "WEIGHTS",
+            "1",
+            "abc"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "AGGREGATE",
+            "BOGUS"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "z2",
+            "WEIGHTS",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "1",
+            "missingz"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "EXISTS",
+            "out"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SADD",
+            "s1",
+            "5",
+            "6"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "2",
+            "z1",
+            "s1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "SET",
+            "str",
+            "v"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "1",
+            "str"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERSTORE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zsets-extras-resp3",
+      "connections": 1,
+      "steps": [
+        {
+          "conn": 0,
+          "cmd": [
+            "FLUSHALL"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "HELLO",
+            "3"
+          ],
+          "normalize": "hello"
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z",
+            "1",
+            "a",
+            "2",
+            "b",
+            "3",
+            "c"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMAX",
+            "z",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "r",
+            "1",
+            "a"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "-2",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "missing"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "missing",
+            "2"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANDMEMBER",
+            "r",
+            "0"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZLEXCOUNT",
+            "z",
+            "-",
+            "+"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZUNIONSTORE",
+            "out",
+            "1",
+            "z"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZINTERSTORE",
+            "out",
+            "1",
+            "z"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZRANGE",
+            "out",
+            "0",
+            "-1",
+            "WITHSCORES"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZPOPMIN",
+            "z",
+            "-1"
+          ]
+        },
+        {
+          "conn": 0,
+          "cmd": [
+            "ZADD",
+            "z",
+            "GT",
+            "LT",
+            "1",
+            "x"
+          ]
+        }
+      ]
     }
   ]
 }
